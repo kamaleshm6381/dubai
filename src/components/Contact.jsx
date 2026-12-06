@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
-import { Phone, Mail, MapPin, Send, MessageSquare, ArrowRight } from 'lucide-react'
+import { Phone, Mail, MapPin, Send, MessageSquare } from 'lucide-react'
 
 export default function Contact() {
   const ref = useRef(null)
@@ -48,7 +48,7 @@ export default function Contact() {
             </h2>
 
             <p className="text-white/50 text-xs md:text-sm leading-6 mb-10">
-              Whether you need full container loads or mixed pallets, our commercial desk is ready to provide specifications, COA certificates, and competitive CIF/FOB pricing.
+              Whether you need full container loads or mixed pallets, our commercial desk is ready to provide specifications, direct export details, and competitive CIF/FOB pricing.
             </p>
 
             {/* Contact Items */}

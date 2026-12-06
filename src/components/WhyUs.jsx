@@ -5,8 +5,8 @@ import { ShieldCheck, Truck, Award, Users2, Sparkles, Handshake } from 'lucide-r
 const features = [
   {
     icon: <ShieldCheck size={24} />,
-    title: 'Pre-Shipment Lab Testing',
-    desc: 'Moisture, count-per-ounce, aflatoxin, and pesticide residue tested before any container is loaded.',
+    title: 'Pre-Shipment Quality Testing',
+    desc: 'Moisture, count-per-ounce, and purity graded before any container is loaded.',
     tag: 'Quality',
   },
   {
@@ -24,7 +24,7 @@ const features = [
   {
     icon: <Users2 size={24} />,
     title: 'Dedicated Account Managers',
-    desc: 'One point of contact from sample evaluation, proforma invoice, customs clearing, to warehouse delivery.',
+    desc: 'One point of contact from sample evaluation, proforma invoice, ocean freight, to warehouse delivery.',
     tag: 'Service',
   },
   {

@@ -1,44 +1,121 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { 
-  ChevronLeft, 
-  ChevronRight, 
-  ArrowRight, 
-  ShieldCheck, 
-  Truck, 
-  Globe, 
-  Award, 
-  Phone, 
-  Headphones, 
-  Ship, 
-  Anchor, 
-  Store, 
-  Factory, 
-  Box, 
-  UtensilsCrossed, 
-  CheckCircle2, 
+import { motion, useScroll, useTransform, useSpring, useInView, animate } from 'framer-motion'
+import {
+  ChevronLeft,
+  ChevronRight,
+  ArrowRight,
+  ArrowUpRight,
+  ShieldCheck,
+  Truck,
+  Globe,
+  Award,
+  Phone,
+  Headphones,
+  Store,
+  Factory,
+  Box,
+  UtensilsCrossed,
+  CheckCircle2,
   FileCheck,
-  PackageCheck,
-  Sparkles
+  PackageCheck
 } from 'lucide-react'
 import WhatsAppIcon from '../components/WhatsAppIcon'
-import ProductBenefitsModal from '../components/ProductBenefitsModal'
-import { productCategories } from '../data/productsData'
+
+// Scroll-linked interactive entrance animation for commodity category cards
+// As user scrolls down: image moves left-to-right into view
+// As user scrolls up: image smoothly reverses right-to-left
+// Once card reaches the viewing zone (60%), it is 100% settled and clamped at 0px
+function CategoryMotionImage({ src, alt, fallback, isContain = false, className = '' }) {
+  const containerRef = useRef(null)
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start 100%', 'start 60%']
+  })
+
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 160,
+    damping: 24,
+    mass: 0.15,
+    restDelta: 0.001
+  })
+
+  // Down-scroll (0 -> 1): moves left to right (-35px -> 0px)
+  // Up-scroll (1 -> 0): moves right to left (0px -> -35px)
+  const x = useTransform(smoothScroll, [0, 1], ['-35px', '0px'], { clamp: true })
+  const scale = useTransform(smoothScroll, [0, 1], [1.08, 1.0], { clamp: true })
+  const opacity = useTransform(smoothScroll, [0, 0.4], [0.5, 1], { clamp: true })
+
+  return (
+    <div ref={containerRef} className="w-full h-full overflow-hidden flex items-center justify-center bg-white">
+      <motion.img
+        src={src}
+        alt={alt}
+        style={{ x, scale: isContain ? 1 : scale, opacity }}
+        className={`w-full h-full will-change-transform ${isContain ? 'object-contain p-1 sm:p-1.5' : 'object-cover object-center'
+          } ${className}`}
+        onError={(e) => {
+          if (fallback && e.currentTarget.src !== fallback) {
+            e.currentTarget.onerror = null
+            e.currentTarget.src = fallback
+          }
+        }}
+      />
+    </div>
+  )
+}
+
+// Number count-up animation when element enters the viewport
+function StatCounter({ end, suffix = '', duration = 1.8 }) {
+  const [count, setCount] = useState(0)
+  const ref = useRef(null)
+  const inView = useInView(ref, { once: true, amount: 0.3 })
+
+  useEffect(() => {
+    if (!inView) return
+
+    const controls = animate(0, end, {
+      duration,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate(value) {
+        setCount(Math.round(value))
+      }
+    })
+
+    return () => controls.stop()
+  }, [inView, end, duration])
+
+  return (
+    <span ref={ref} className="tabular-nums">
+      {count}{suffix}
+    </span>
+  )
+}
 
 export default function Home() {
   const [currentSlide, setCurrentSlide] = useState(0)
-  const [selectedBenefitProduct, setSelectedBenefitProduct] = useState(null)
   const timerRef = useRef(null)
 
-  // 3 Category Spreads with Dispersed Ingredients
+  // 3 Category Spreads with Dispersed Ingredients (Coffee & Basmati Rice FIRST)
   const premiumSlides = [
+    {
+      id: 'coffee-rice',
+      category: 'Coffee & Basmati Rice',
+      tag: 'COMMODITY TRADING',
+      title1: 'Origin Integrity.',
+      title2: 'Unrivaled Aroma.',
+      description: 'High-altitude unroasted green coffee beans and aged authentic Indian & Pakistani basmati rice. Containerized bulk supply backed by Dubai logistics.',
+      image: '/images/hero_coffee_rice_spread.jpg',
+      primaryBtn: 'Explore Products',
+      primaryLink: '/products#coffee'
+    },
     {
       id: 'spices',
       category: 'Spices & Seasonings',
       tag: 'PURE HARVEST',
       title1: 'More Than Spices.',
       title2: 'More Than Ingredients.',
-      description: 'Finest whole black pepper, golden turmeric, and sun-ripened cumin. Direct farm sourcing with rigorous pre-shipment laboratory certification.',
+      description: 'Finest raw black pepper, golden raw turmeric, and dried split ginger. Direct farm sourcing with containerized direct export supply.',
       image: '/images/hero_spices_spread.jpg',
       primaryBtn: 'Explore Products',
       primaryLink: '/products#spices'
@@ -53,246 +130,255 @@ export default function Home() {
       image: '/images/hero_nuts_dryfruits_spread.jpg',
       primaryBtn: 'Explore Products',
       primaryLink: '/products#nuts'
-    },
-    {
-      id: 'coffee-rice',
-      category: 'Coffee & Basmati Rice',
-      tag: 'COMMODITY TRADING',
-      title1: 'Origin Integrity.',
-      title2: 'Unrivaled Aroma.',
-      description: 'High-altitude unroasted green coffee beans and aged authentic Indian & Pakistani basmati rice. Containerized bulk supply backed by Dubai logistics.',
-      image: '/images/hero_coffee_rice_spread.jpg',
-      primaryBtn: 'Explore Products',
-      primaryLink: '/products#coffee'
     }
   ]
 
-  // The 6 Main Category Cards (Using user category images with extra generated bg image)
-  const portfolioColumns = [
+  // The 6 Main Category Cards (Using user category images with asymmetric grid layout)
+  const _portfolioColumns = [
+    {
+      id: 'coffee',
+      title: 'COFFEE',
+      categoryImage: '/images/grid/coffee_photo.jpg',
+      fallbackImage: '/images/green_coffee.jpg',
+      link: '/products#coffee'
+    },
     {
       id: 'spices',
       title: 'SPICES',
-      categoryImage: '/images/spices.jpg',
-      fallbackImage: '/images/pepper.jpg',
+      categoryImage: '/images/manjal.jpg',
+      fallbackImage: '/images/spices.jpg',
       link: '/products#spices'
     },
     {
       id: 'nuts',
       title: 'NUTS',
-      categoryImage: '/images/nuts.jpg',
-      fallbackImage: '/images/cashew.jpg',
+      categoryImage: '/images/grid/nuts_photo.jpg',
+      fallbackImage: '/images/nuts.jpg',
       link: '/products#nuts'
-    },
-    {
-      id: 'coffee',
-      title: 'COFFEE',
-      categoryImage: '/images/green_coffee.jpg',
-      fallbackImage: '/images/greencofee.jpg',
-      link: '/products#coffee'
     },
     {
       id: 'dry-fruits',
       title: 'DRY FRUITS',
-      categoryImage: '/images/dryfruits.jpg',
-      fallbackImage: '/images/dry_apricot.jpg',
+      categoryImage: '/images/grid/dry-fruits_photo.jpg',
+      fallbackImage: '/images/dryfruits.jpg',
       link: '/products#dry-fruits'
     },
     {
       id: 'rice',
       title: 'RICE',
-      categoryImage: '/images/rice.jpg',
-      fallbackImage: '/images/indian_rice.jpg',
+      categoryImage: '/images/grid/rice_photo.jpg',
+      fallbackImage: '/images/rice.jpg',
       link: '/products#rice'
     },
     {
       id: 'peas-lentils',
       title: 'PEAS & LENTILS',
-      categoryImage: '/images/peas_lentils.jpg',
-      fallbackImage: '/images/peas&lentals.jpg',
+      categoryImage: '/images/grid/peas-lentils_photo.jpg',
+      fallbackImage: '/images/peas_lentils.jpg',
       link: '/products#peas-lentils'
     }
   ]
 
-  // Balanced Featured Commodities for Home Page (No city names, Rice: Indian & Pakistani)
+  // Balanced Featured Commodities for Home Page (Green Coffee first, No city names, Rice: Indian & Pakistani)
   const featuredCommodities = [
-    { name: 'Black Pepper', origin: 'Vietnam & India', homeImage: '/images/pepper.jpg', categoryId: 'spices' },
+    { name: 'Green Coffee', origin: 'Brazil, Ethiopia & India', homeImage: '/images/green_coffee.png', categoryId: 'coffee' },
+    { name: 'Nigerian Dried Split Ginger', origin: 'Nigeria', homeImage: '/images/portfolio/spices/nigerian_dried_split_ginger.jpeg', categoryId: 'spices' },
     { name: 'Cashew', origin: 'Vietnam & India', homeImage: '/images/cashew.jpg', categoryId: 'nuts' },
     { name: 'Almond', origin: 'USA', homeImage: '/images/almond.jpg', categoryId: 'nuts' },
     { name: 'Pistachio', origin: 'USA & Iran', homeImage: '/images/pistachio1.jpg', categoryId: 'nuts' },
-    { name: 'Green Coffee', origin: 'Ethiopia & India', homeImage: '/images/green_coffee.jpg', categoryId: 'coffee' },
     { name: 'Dry Apricot', origin: 'Turkey & Afghanistan', homeImage: '/images/dry_apricot.jpg', categoryId: 'dry-fruits' },
     { name: 'Indian', origin: 'India', homeImage: '/images/indian_rice.jpg', categoryId: 'rice' },
     { name: 'Pakistani', origin: 'Pakistan', homeImage: '/images/pakistan_rice.jpg', categoryId: 'rice' },
   ]
 
-  const getFullProductDetails = (item) => {
-    for (const cat of productCategories) {
-      const found = cat.items.find((i) => i.name.toLowerCase() === item.name.toLowerCase())
-      if (found) {
-        return {
-          ...found,
-          categoryName: cat.name,
-          homeImage: item.homeImage || found.homeImage || found.image
-        }
-      }
-    }
-    return item
-  }
-
   // Export Packaging & Bulk Solutions Data
   const packagingSolutions = [
     {
-      title: 'Multi-Ply Bulk Sacks (25kg & 50kg)',
+      num: '01',
+      title: 'Multi-Ply Bulk Export Sacks',
       category: 'Bulk Commodities',
-      desc: 'Heavy-duty woven polypropylene (PP) and natural jute bags with high-density polyethylene (PE) moisture-barrier inner liners. Ideal for whole spices, pulses, and basmati rice.',
+      desc: 'Heavy-duty woven polypropylene (PP) and natural jute bags with high-density polyethylene (PE) moisture-barrier inner liners. Ideal for whole spices, peas & lentils, and aged basmati rice.',
       icon: Box,
-      badge: 'Heavy-Duty Bulk',
-      badgeColor: 'bg-emerald-100 text-emerald-800',
-      specs: ['Tear-resistant woven weave', 'Moisture-proof inner barrier', 'Palletized & stretch-wrapped']
+      badge: 'Primary Bulk',
+      badgeColor: 'bg-[#18372A]/10 text-[#18372A] border border-[#18372A]/20',
+      specs: ['Tear-resistant woven weave', 'Moisture-proof inner barrier', 'Palletized & stretch-wrapped'],
+      suitableFor: 'Spices · Rice · Peas & Lentils'
     },
     {
-      title: 'Hermetic Vacuum Cartons (10kg – 25kg)',
+      num: '02',
+      title: 'Hermetic Bulk Vacuum Cartons',
       category: 'Edible Nuts & Dry Fruits',
-      desc: 'Oxygen-evacuated, nitrogen-flushed multi-layer barrier foil cartons preventing oxidation, preserving kernel crunch, and extending shelf life for cashews, almonds, and dried apricots.',
+      desc: 'Oxygen-evacuated, nitrogen-flushed multi-layer barrier foil cartons preventing oxidation, preserving kernel crunch, and extending shelf life for bulk wholesale cashews, almonds, and dry fruits.',
       icon: PackageCheck,
       badge: 'Vacuum Sealed',
-      badgeColor: 'bg-blue-100 text-blue-800',
-      specs: ['Nitrogen flushed foil packs', '5-ply corrugated outer cartons', 'Zero oxidation guarantee']
+      badgeColor: 'bg-[#C9A45C]/15 text-[#8C6D28] border border-[#C9A45C]/30',
+      specs: ['Nitrogen flushed foil packs', '5-ply corrugated outer cartons', 'Zero oxidation shield'],
+      suitableFor: 'Cashews · Almonds · Pistachios'
     },
     {
+      num: '03',
       title: 'Private Label & Retail Packaging',
       category: 'Supermarkets & Brands',
-      desc: 'Custom-designed stand-up pouches, BOPP retail bags (500g, 1kg, 2kg, 5kg), and branded master cartons complete with international barcodes, nutrition panels, and batch printing.',
+      desc: 'Custom-designed stand-up pouches, BOPP bulk bags, and branded master cartons complete with international barcodes, specification panels, and batch printing.',
       icon: Store,
       badge: 'Custom Branding',
-      badgeColor: 'bg-purple-100 text-purple-800',
-      specs: ['Custom brand artwork', 'EAN/UPC barcode integration', 'Zipper & heat-sealed closures']
+      badgeColor: 'bg-[#E96345]/15 text-[#E96345] border border-[#E96345]/30',
+      specs: ['Custom brand artwork', 'EAN / UPC barcode integration', 'Zipper & heat-sealed closures'],
+      suitableFor: 'Hypermarkets · Retail Chains'
     },
     {
+      num: '04',
       title: 'Ocean Cargo Container Protection',
       category: 'Maritime Freight',
-      desc: 'Full container load (FCL) preparation featuring industrial desiccant moisture poles, kraft paper lining, floor cushioning, and certified tamper-evident container security bolt seals.',
+      desc: 'Full container load (FCL) preparation featuring industrial desiccant moisture poles, kraft paper lining, floor cushioning, and heavy-duty container security bolt seals.',
       icon: ShieldCheck,
-      badge: 'Transit Protection',
-      badgeColor: 'bg-amber-100 text-amber-800',
-      specs: ['Industrial desiccant poles', 'Kraft paper thermal barrier', 'Tamper-evident bolt seals']
+      badge: 'Cargo Protection',
+      badgeColor: 'bg-[#18372A]/10 text-[#18372A] border border-[#18372A]/20',
+      specs: ['Industrial desiccant poles', 'Kraft paper thermal barrier', 'Heavy-duty bolt seals'],
+      suitableFor: '20ft & 40ft FCL Sea Freight'
     }
   ]
 
   // B2B Industry Sectors Served
   const industrySectors = [
     {
+      num: '01',
       title: 'Supermarket & Hypermarket Chains',
+      category: 'Retail Distribution',
       icon: Store,
       badge: 'Retail Distribution',
-      description: 'Shelf-stable bulk supplies, retail-ready cartons (500g to 5kg), barcode compliance, and regular palletized replenishment across GCC retail chains.',
+      badgeColor: 'bg-[#18372A]/10 text-[#18372A] border border-[#18372A]/20',
+      description: 'Shelf-stable bulk supplies, wholesale master cartons, barcode compliance, and regular palletized replenishment across GCC retail chains.',
       points: ['Private labeling support', 'Custom carton packaging', 'Barcoding & batch traceability']
     },
     {
+      num: '02',
       title: 'Food Processors & Spice Blenders',
+      category: 'Industrial Manufacturing',
       icon: Factory,
       badge: 'Industrial Processing',
-      description: 'Standardized volatile oil parameters, certified mesh sizing, low moisture levels, and microbiological testing for seasoning and sauce formulation.',
-      points: ['Guaranteed moisture thresholds', 'Uniform mesh specifications', 'Aflatoxin & purity lab tests']
+      badgeColor: 'bg-[#C9A45C]/15 text-[#8C6D28] border border-[#C9A45C]/30',
+      description: 'Standardized volatile oil parameters, uniform mesh sizing, low moisture levels, and quality testing for seasoning and sauce formulation.',
+      points: ['Guaranteed moisture thresholds', 'Uniform mesh specifications', 'Purity & quality verification']
     },
     {
+      num: '03',
       title: 'Wholesale Re-Packers & Bulk Traders',
+      category: 'Commercial Wholesale',
       icon: Box,
       badge: 'Commercial Re-Packaging',
-      description: '25kg and 50kg export-grade PP woven sacks with polyethylene (PE) moisture-barrier inner liners, optimized for 20ft & 40ft container stuffing.',
+      badgeColor: 'bg-[#E96345]/15 text-[#E96345] border border-[#E96345]/30',
+      description: 'Export-grade bulk PP woven sacks with polyethylene (PE) moisture-barrier inner liners, optimized for 20ft & 40ft container stuffing.',
       points: ['20ft & 40ft FCL container loads', 'Heavy-duty multi-ply bags', 'Direct port-to-port CIF delivery']
     },
     {
+      num: '04',
       title: 'Hospitality & HORECA Foodservice',
+      category: 'Hospitality & Dining',
       icon: UtensilsCrossed,
       badge: 'Premium Foodservice',
+      badgeColor: 'bg-[#18372A]/10 text-[#18372A] border border-[#18372A]/20',
       description: 'Hand-selected whole spices, aged aromatic basmati rice, and graded premium nuts delivering dependable kitchen consistency for hotels and catering.',
       points: ['Consistent visual grade appeal', 'Aged grains with high elongation', 'Year-round contract pricing']
     }
   ]
 
-  // Continuous automatic slide progression (5.5s per slide)
-  useEffect(() => {
+  // Continuous automatic slide progression (3.0s per slide for increased rotation speed)
+  const SLIDE_DURATION = 3000
+
+  const restartTimer = useCallback(() => {
+    if (timerRef.current) clearInterval(timerRef.current)
     timerRef.current = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % premiumSlides.length)
-    }, 5500)
-
-    return () => clearInterval(timerRef.current)
+    }, SLIDE_DURATION)
   }, [premiumSlides.length])
+
+  useEffect(() => {
+    restartTimer()
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current)
+    }
+  }, [restartTimer])
 
   const nextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % premiumSlides.length)
+    restartTimer()
   }
 
   const prevSlide = () => {
     setCurrentSlide((prev) => (prev - 1 + premiumSlides.length) % premiumSlides.length)
+    restartTimer()
   }
 
   const active = premiumSlides[currentSlide]
 
   return (
-    <div className="bg-[#fbfbfb] text-gray-900 font-sans">
-      
-      {/* ─── ULTRA-PREMIUM SPREAD HERO (LOCKED HEIGHT FOR ZERO SHIFT) ─── */}
-      <section className="relative h-[640px] sm:h-[680px] lg:h-[720px] w-full flex items-center justify-center overflow-hidden bg-[#140804] select-none">
-        
-        {/* Dynamic Background Image Layers with Smooth 1s Cross-fade */}
+    <div className="bg-[#F7F4EC] text-[#252820] font-body">
+
+      {/* ─── 1. ULTRA-PREMIUM SPREAD HERO (CINEMATIC & EDITORIAL) ─── */}
+      <section className="relative h-[660px] sm:h-[700px] lg:h-[750px] w-full flex items-center justify-center overflow-hidden bg-[#18120E] select-none">
+
+        {/* Dynamic Background Image Layers with Smooth 700ms Cross-fade */}
         {premiumSlides.map((slide, idx) => (
           <div
             key={slide.id}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              idx === currentSlide ? 'opacity-100' : 'opacity-0 pointer-events-none'
-            }`}
+            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${idx === currentSlide ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
+              } transition-all`}
           >
             <img
               src={slide.image}
               alt={slide.category}
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-cover object-center brightness-[0.78]"
             />
           </div>
         ))}
 
         {/* Studio Radial Vignette & Warm Ambient Depth */}
-        <div 
+        <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            background: 'radial-gradient(ellipse at center, rgba(30,12,7,0.42) 0%, rgba(18,7,4,0.72) 58%, rgba(10,4,2,0.92) 100%)'
+            background: 'radial-gradient(ellipse at center, rgba(37, 17, 11, 0.45) 0%, rgba(24, 55, 42, 0.75) 60%, rgba(18, 14, 12, 0.94) 100%)'
           }}
         />
 
-        {/* Subtle Floating Specks / Particles */}
-        <div className="absolute inset-0 pointer-events-none opacity-30">
-          <div className="absolute top-1/4 left-1/4 w-1.5 h-1.5 rounded-full bg-amber-400 blur-xs animate-float-slow" />
-          <div className="absolute top-1/3 right-1/3 w-2 h-2 rounded-full bg-amber-200 blur-xs animate-float-reverse" />
-          <div className="absolute bottom-1/3 left-1/3 w-1.5 h-1.5 rounded-full bg-amber-500 blur-xs animate-float-slow" />
-        </div>
+        {/* Subtle Decorative Golden Gradient Glow */}
+        <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-b from-black/50 to-transparent pointer-events-none" />
+        <div className="absolute bottom-0 inset-x-0 h-40 bg-gradient-to-t from-[#18120E] to-transparent pointer-events-none" />
 
-        {/* Centerpiece Luxury Content (Fixed Layout, Attached Tabs Button Removed) */}
-        <div className="relative z-30 max-w-4xl mx-auto px-6 text-center flex flex-col items-center justify-center pt-4">
+        {/* Centerpiece Luxury Content (with Header Clearance) */}
+        <div className="relative z-30 max-w-4xl mx-auto px-6 text-center flex flex-col items-center justify-center pt-20 sm:pt-24">
 
-          {/* Headline Container (Locked Min-Height for Smooth Height Preservation) */}
+          {/* Category Tag */}
+          <div className="mb-4 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#18372A]/80 border border-[#C9A45C]/40 backdrop-blur-md">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#C9A45C]" />
+            <span className="font-ui text-[11px] font-bold tracking-[0.25em] text-[#C9A45C] uppercase">
+              {active.tag}
+            </span>
+          </div>
+
+          {/* Headline Container */}
           <div className="min-h-[110px] sm:min-h-[140px] lg:min-h-[160px] flex items-center justify-center">
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-serif text-white tracking-tight leading-[1.08] drop-shadow-md">
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-heading text-[#FFFFFF] tracking-tight leading-[1.08] drop-shadow-lg">
               <span>{active.title1}</span>
               <br />
-              <span className="italic font-light text-amber-200">
+              <span className="italic font-light text-[#C9A45C]">
                 {active.title2}
               </span>
             </h1>
           </div>
 
-          {/* Description Container (Locked Min-Height for Smooth Height Preservation) */}
+          {/* Description Container */}
           <div className="min-h-[48px] sm:min-h-[56px] flex items-center justify-center mt-3 mb-8">
-            <p className="text-amber-100/85 text-xs sm:text-base max-w-xl mx-auto font-light leading-relaxed drop-shadow-xs">
+            <p className="text-[#F7F4EC]/90 text-sm sm:text-base max-w-xl mx-auto font-body leading-relaxed drop-shadow-xs font-light">
               {active.description}
             </p>
           </div>
 
-          {/* Single Action Button */}
+          {/* Primary Action Button (Warm Coral CTA) */}
           <div className="flex items-center justify-center">
             <Link
               to={active.primaryLink}
-              className="bg-[#e86343] hover:bg-[#d85535] text-white font-bold text-xs uppercase tracking-wider px-9 py-3.5 rounded-full shadow-xl transition-all duration-300 hover:scale-105 flex items-center gap-2 cursor-pointer"
+              className="bg-[#E96345] hover:bg-[#d85535] text-white font-ui font-bold text-xs uppercase tracking-[0.14em] px-9 py-4 rounded-full shadow-lg shadow-[#E96345]/30 transition-all duration-300 hover:scale-105 flex items-center gap-2.5 cursor-pointer"
             >
               <span>{active.primaryBtn}</span>
               <ArrowRight size={14} />
@@ -304,351 +390,664 @@ export default function Home() {
         {/* Circular Left & Right Navigation Arrows */}
         <button
           onClick={prevSlide}
-          className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full border border-white/20 bg-black/35 hover:bg-black/60 text-white flex items-center justify-center transition-all shadow-md hover:scale-110 cursor-pointer backdrop-blur-xs"
+          className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full border border-[#C9A45C]/30 bg-black/40 hover:bg-[#18372A]/80 text-[#FFFFFF] hover:text-[#C9A45C] flex items-center justify-center transition-all shadow-md hover:scale-108 cursor-pointer backdrop-blur-md"
           aria-label="Previous Slide"
         >
           <ChevronLeft size={22} />
         </button>
         <button
           onClick={nextSlide}
-          className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full border border-white/20 bg-black/35 hover:bg-black/60 text-white flex items-center justify-center transition-all shadow-md hover:scale-110 cursor-pointer backdrop-blur-xs"
+          className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full border border-[#C9A45C]/30 bg-black/40 hover:bg-[#18372A]/80 text-[#FFFFFF] hover:text-[#C9A45C] flex items-center justify-center transition-all shadow-md hover:scale-108 cursor-pointer backdrop-blur-md"
           aria-label="Next Slide"
         >
           <ChevronRight size={22} />
         </button>
 
         {/* Bottom Slide Indicators */}
-        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5">
           {premiumSlides.map((_, idx) => (
             <button
               key={idx}
-              onClick={() => setCurrentSlide(idx)}
-              className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                idx === currentSlide ? 'w-8 bg-[#e86343]' : 'w-2 bg-white/40 hover:bg-white/70'
-              }`}
+              onClick={() => {
+                setCurrentSlide(idx)
+                restartTimer()
+              }}
+              className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${idx === currentSlide ? 'w-8 bg-[#E96345]' : 'w-2.5 bg-white/40 hover:bg-white/70'
+                }`}
               aria-label={`Go to slide ${idx + 1}`}
             />
           ))}
         </div>
       </section>
 
-      {/* ─── Highlights Strip with COLORFUL ICONS ─── */}
-      <section className="bg-white border-b border-gray-200 py-7 px-6 sm:px-12">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 shadow-xs">
-              <Globe size={24} />
+      {/* ─── 2. HIGHLIGHTS STRIP (REFINED EDITORIAL BAR) ─── */}
+      <section className="bg-[#FFFFFF] border-b border-[#E7E2D5] py-8 px-6 sm:px-12">
+        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
+          <div className="flex items-center gap-3.5 group">
+            <div className="w-12 h-12 rounded-xl bg-[#F7F4EC] border border-[#E7E2D5] text-[#18372A] group-hover:bg-[#18372A] group-hover:text-[#C9A45C] flex items-center justify-center flex-shrink-0 transition-colors shadow-2xs">
+              <Globe size={22} />
             </div>
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-gray-900">Direct Sourcing</div>
-              <div className="text-xs text-gray-500">Origin plantations across 8+ countries</div>
+              <div className="font-ui text-xs font-bold uppercase tracking-wider text-[#18372A]">Direct Sourcing</div>
+              <div className="font-body text-xs text-[#252820]/70 mt-0.5">Origin plantations across 8+ countries</div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 shadow-xs">
-              <ShieldCheck size={24} />
+          <div className="flex items-center gap-3.5 group">
+            <div className="w-12 h-12 rounded-xl bg-[#F7F4EC] border border-[#E7E2D5] text-[#18372A] group-hover:bg-[#18372A] group-hover:text-[#C9A45C] flex items-center justify-center flex-shrink-0 transition-colors shadow-2xs">
+              <ShieldCheck size={22} />
             </div>
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-gray-900">Lab Inspected</div>
-              <div className="text-xs text-gray-500">Strict moisture &amp; purity certification</div>
+              <div className="font-ui text-xs font-bold uppercase tracking-wider text-[#18372A]">Quality Graded</div>
+              <div className="font-body text-xs text-[#252820]/70 mt-0.5">Strict physical sorting &amp; quality assurance</div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0 shadow-xs">
-              <Truck size={24} />
+          <div className="flex items-center gap-3.5 group">
+            <div className="w-12 h-12 rounded-xl bg-[#F7F4EC] border border-[#E7E2D5] text-[#18372A] group-hover:bg-[#18372A] group-hover:text-[#C9A45C] flex items-center justify-center flex-shrink-0 transition-colors shadow-2xs">
+              <Truck size={22} />
             </div>
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-gray-900">Containerized Bulk</div>
-              <div className="text-xs text-gray-500">FCL &amp; palletized commercial shipping</div>
+              <div className="font-ui text-xs font-bold uppercase tracking-wider text-[#18372A]">Containerized Bulk</div>
+              <div className="font-body text-xs text-[#252820]/70 mt-0.5">FCL &amp; palletized commercial shipping</div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0 shadow-xs">
-              <Award size={24} />
+          <div className="flex items-center gap-3.5 group">
+            <div className="w-12 h-12 rounded-xl bg-[#F7F4EC] border border-[#E7E2D5] text-[#18372A] group-hover:bg-[#18372A] group-hover:text-[#C9A45C] flex items-center justify-center flex-shrink-0 transition-colors shadow-2xs">
+              <Award size={22} />
             </div>
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-gray-900">Dubai Trading Hub</div>
-              <div className="text-xs text-gray-500">Fast GCC &amp; global customs clearance</div>
+              <div className="font-ui text-xs font-bold uppercase tracking-wider text-[#18372A]">Dubai Trading Hub</div>
+              <div className="font-body text-xs text-[#252820]/70 mt-0.5">Fast GCC &amp; worldwide re-export distribution</div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── Company Heritage & Overview (EXPORT IMAGE SET) ─── */}
-      <section className="py-20 px-6 sm:px-12 bg-white">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      {/* ─── 3. COMPANY HERITAGE & OVERVIEW (EDITORIAL MAGAZINE LAYOUT) ─── */}
+      <section className="py-20 lg:py-24 px-6 sm:px-12 bg-[#F7F4EC]">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
           <div>
-            <div className="text-xs font-bold uppercase tracking-widest text-[#c9a84c] mb-2">
-              About Ard Al Jannat
+            <div className="font-ui text-xs font-bold uppercase tracking-[0.25em] text-[#C9A45C] mb-3 flex items-center gap-2">
+              <span className="w-6 h-[1.5px] bg-[#C9A45C]" />
+              <span>About Ard Al Jannat</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-bold font-serif text-[#0f2d1e] mb-6 leading-tight">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading text-[#18372A] mb-6 leading-tight">
               A Trusted Partner for International Food Commodity Trade
             </h2>
-            <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-              Headquartered in Dubai, United Arab Emirates, <strong className="text-gray-900">Ard Al Jannat Foodstuff Trading LLC</strong> is an established international export merchant connecting major agricultural growers with supermarket groups, wholesale repackers, and food processing manufacturers throughout the Middle East and worldwide.
+            <p className="font-body text-[#252820]/80 text-sm sm:text-base leading-relaxed mb-4">
+              Headquartered in Dubai, United Arab Emirates, <strong className="text-[#18372A] font-semibold">Ard Al Jannat Foodstuff Trading LLC</strong> is an established international export merchant connecting major agricultural growers with supermarket groups, wholesale repackers, and food processing manufacturers throughout the Middle East and worldwide.
             </p>
-            <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-6">
-              Directed by <strong className="text-gray-900">Muhammad Usman</strong>, Managing Director, we uphold stringent export standards, honest commercial ethics, and disciplined maritime shipping schedules across every container traded.
+            <p className="font-body text-[#252820]/80 text-sm sm:text-base leading-relaxed mb-6">
+              Directed by <strong className="text-[#18372A] font-semibold">Muhammad Usman</strong>, Managing Director, we uphold stringent export standards, honest commercial ethics, and disciplined maritime shipping schedules across every container traded.
             </p>
-            
+
             <div className="grid grid-cols-2 gap-4 mb-8">
-              <div className="bg-gray-50 p-4 rounded border-l-4 border-[#0f2d1e]">
-                <div className="text-2xl font-bold text-[#0f2d1e]">10+</div>
-                <div className="text-xs text-gray-500 uppercase tracking-wider font-semibold">Years Industry Trust</div>
-              </div>
-              <div className="bg-gray-50 p-4 rounded border-l-4 border-[#c9a84c]">
-                <div className="text-2xl font-bold text-[#0f2d1e]">100%</div>
-                <div className="text-xs text-gray-500 uppercase tracking-wider font-semibold">Export Certified</div>
-              </div>
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="bg-[#FFFFFF] p-5 rounded-xl border-l-4 border-[#18372A] border border-[#E7E2D5] shadow-xs"
+              >
+                <div className="font-heading text-3xl font-bold text-[#18372A]">
+                  <StatCounter end={6} duration={1.6} />
+                </div>
+                <div className="font-ui text-xs text-[#252820]/70 uppercase tracking-wider font-semibold mt-1">Core Commodities</div>
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                className="bg-[#FFFFFF] p-5 rounded-xl border-l-4 border-[#C9A45C] border border-[#E7E2D5] shadow-xs"
+              >
+                <div className="font-heading text-3xl font-bold text-[#18372A]">
+                  <StatCounter end={100} suffix="%" duration={1.8} />
+                </div>
+                <div className="font-ui text-xs text-[#252820]/70 uppercase tracking-wider font-semibold mt-1">Direct Export</div>
+              </motion.div>
             </div>
 
             <Link
               to="/about"
-              className="inline-flex items-center gap-2 bg-[#0f2d1e] text-white hover:bg-[#18462f] text-xs font-semibold px-6 py-3 rounded transition-colors"
+              className="inline-flex items-center gap-2.5 bg-[#18372A] text-white hover:bg-[#25110B] font-ui text-xs font-semibold uppercase tracking-wider px-7 py-3.5 rounded-full transition-all duration-300 shadow-sm hover:shadow-md"
             >
               <span>View Company Details</span>
-              <ArrowRight size={14} className="text-[#c9a84c]" />
+              <ArrowRight size={14} className="text-[#C9A45C]" />
             </Link>
           </div>
 
-          {/* Export Shipping Image */}
+          {/* Export Shipping Image with Refined Editorial Frame */}
           <div className="relative">
-            <div className="rounded-2xl overflow-hidden shadow-xl border border-gray-200 bg-gray-100 group">
+            <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-[#E7E2D5] bg-[#FFFFFF] group">
               <img
                 src="/images/export_shipping.jpg"
                 alt="International container export cargo shipping operations"
-                className="w-full h-[380px] sm:h-[440px] object-cover group-hover:scale-105 transition-transform duration-700"
+                className="w-full h-[380px] sm:h-[450px] object-cover group-hover:scale-104 transition-transform duration-700"
               />
-              <div className="absolute bottom-4 left-4 bg-black/75 backdrop-blur-xs text-white text-xs px-3 py-1.5 rounded">
-                International Container Export Operations · Dubai Port Gateway
+              <div className="absolute inset-0 bg-gradient-to-t from-[#18120E]/85 via-transparent to-transparent pointer-events-none" />
+              <div className="absolute bottom-5 left-5 right-5 bg-[#FFFFFF]/95 backdrop-blur-md p-3.5 rounded-xl border border-[#E7E2D5] shadow-md flex items-center justify-between">
+                <div className="font-ui text-xs font-semibold text-[#18372A]">
+                  International Container Export Operations · Dubai Port Gateway
+                </div>
+                <span className="w-2 h-2 rounded-full bg-[#C9A45C]" />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── EXPORT PORTFOLIO SECTION (WHITE BG, EXTRA GENERATED BG IMAGE, LOGO ON CARD, IMAGE + NAME) ─── */}
-      <section className="py-16 bg-white border-t border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 mb-10 text-center">
-          <span className="text-xs uppercase tracking-widest text-[#0f2d1e] font-bold">
-            Export Portfolio
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-bold font-serif text-[#0f2d1e] mt-1">
+      {/* ─── EXPORT PORTFOLIO SECTION (SCROLL-PARALLAX ANIMATION, WHITE BG) ─── */}
+      <section className="py-20 lg:py-24 bg-white border-t border-b border-gray-200 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 mb-12 lg:mb-14 text-center">
+          <div className="font-ui text-xs font-bold uppercase tracking-[0.25em] text-[#C9A45C] mb-3 flex items-center justify-center gap-2">
+            <span className="w-6 h-[1.5px] bg-[#C9A45C]" />
+            <span>Export Portfolio</span>
+            <span className="w-6 h-[1.5px] bg-[#C9A45C]" />
+          </div>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading text-[#18372A] mt-2">
             Our Core Commodity Categories
           </h2>
-          <p className="text-gray-500 text-xs sm:text-sm mt-1 max-w-xl mx-auto">
-            Directly sourced, laboratory inspected, and containerized for international commercial supply.
+          <p className="font-body text-[#252820]/75 text-sm sm:text-base mt-3 max-w-2xl mx-auto leading-relaxed">
+            Directly sourced, quality graded, and containerized for international commercial supply.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 max-w-7xl mx-auto px-4 sm:px-8 gap-4 sm:gap-6">
-          {portfolioColumns.map((col) => (
-            <Link
-              key={col.id}
-              to={col.link}
-              className="relative bg-white rounded-2xl border border-gray-200 hover:border-[#1e70bf] shadow-xs hover:shadow-xl transition-all duration-300 p-4 sm:p-5 flex flex-col items-center justify-between text-center group overflow-hidden"
-            >
-              {/* Extra Generated Background Image for Main Card */}
-              <div className="absolute inset-0 z-0 pointer-events-none">
-                <img
-                  src="/images/main_card_bg.jpg"
-                  alt=""
-                  className="w-full h-full object-cover opacity-10 group-hover:opacity-20 transition-opacity duration-500"
-                />
-                <div className="absolute inset-0 bg-white/70" />
+        {/* Asymmetric Product Grid Layout (Native HTML / Tailwind with Real Selectable Text & Vector Curves) */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row gap-5 lg:gap-6 items-stretch">
+
+            {/* 1. COFFEE: Large Left Card (spans full height on desktop, exact uniform 210px height on mobile) */}
+            <div className="w-full max-w-[420px] mx-auto lg:max-w-none lg:w-[30%] lg:flex-shrink-0">
+              <Link
+                to="/products#coffee"
+                className="group relative flex flex-row lg:flex-col justify-between w-full h-[210px] lg:h-full lg:aspect-[288/322] rounded-[20px] overflow-hidden border border-[#C9A45C]/45 bg-[#FAF5E8] shadow-xs hover:shadow-2xl hover:border-[#D4AF37] hover:-translate-y-2 hover:scale-[1.01] transition-all duration-300 ease-out cursor-pointer"
+              >
+                {/* Product Photography */}
+                <div className="relative w-[60%] sm:w-[62%] lg:w-full h-full lg:h-[64%] overflow-hidden flex-shrink-0 bg-white">
+                  <CategoryMotionImage
+                    src="/images/green_coffee.jpg"
+                    alt="COFFEE"
+                    fallback="/images/grid/coffee_photo.jpg"
+                  />
+                  {/* Wave on right for mobile/tablet */}
+                  <div className="block lg:hidden absolute top-0 bottom-0 -right-[1px] w-8 sm:w-10 h-full pointer-events-none z-10">
+                    <svg viewBox="0 0 32 100" preserveAspectRatio="none" className="w-full h-full text-[#FAF5E8]">
+                      <path d="M32,0 L0,0 C20,28 20,72 0,100 L32,100 Z" fill="currentColor" />
+                      <path d="M0,0 C20,28 20,72 0,100" fill="none" stroke="#C9A45C" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                  </div>
+                  {/* Wave on bottom for desktop */}
+                  <div className="hidden lg:block absolute -bottom-[1px] left-0 right-0 w-full h-8 pointer-events-none z-10">
+                    <svg viewBox="0 0 100 24" preserveAspectRatio="none" className="w-full h-full text-[#FAF5E8]">
+                      <path d="M0,24 L0,0 C30,18 70,18 100,0 L100,24 Z" fill="currentColor" />
+                      <path d="M0,0 C30,18 70,18 100,0" fill="none" stroke="#C9A45C" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                  </div>
+                </div>
+
+                {/* Cream Info Area */}
+                <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-3 sm:p-4 lg:p-5 text-center bg-[#FAF5E8]">
+                  <div className="flex items-center justify-center mb-1">
+                    <img
+                      src="/Icon/logo_symbol.png"
+                      alt="Logo"
+                      className="h-5 sm:h-6 lg:h-8 w-auto object-contain drop-shadow-xs group-hover:scale-110 transition-transform duration-300"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null
+                        e.currentTarget.src = '/Icon/Logo.png'
+                      }}
+                    />
+                  </div>
+                  <h3 className="font-serif font-bold text-base sm:text-lg lg:text-2xl text-[#173D2B] tracking-[0.08em] lg:tracking-[0.1em] uppercase group-hover:text-[#25110B] transition-colors leading-tight">
+                    COFFEE
+                  </h3>
+                  <span className="w-8 sm:w-10 lg:w-14 h-[2px] bg-[#C9A45C]/75 mt-1.5 rounded-full group-hover:w-14 group-hover:bg-[#C9A45C] transition-all duration-300" />
+                </div>
+              </Link>
+            </div>
+
+            {/* Right Side: 2 Rows (Row 1: Spices & Nuts, Row 2: Dry Fruits, Rice, Peas & Lentils) */}
+            <div className="flex-1 flex flex-col justify-between gap-5 lg:gap-6">
+
+              {/* Row 1: Spices (334x153) & Nuts (336x153) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 lg:gap-6">
+                {/* 2. SPICES */}
+                <Link
+                  to="/products#spices"
+                  className="group relative flex flex-row items-stretch w-full h-[210px] sm:h-auto sm:aspect-[334/153] rounded-[20px] overflow-hidden border border-[#C9A45C]/45 bg-[#FAF5E8] shadow-xs hover:shadow-2xl hover:border-[#D4AF37] hover:-translate-y-2 hover:scale-[1.01] transition-all duration-300 ease-out cursor-pointer"
+                >
+                  <div className="relative w-[62%] sm:w-[64%] h-full overflow-hidden flex-shrink-0 bg-white">
+                    <CategoryMotionImage
+                      src="/images/manjal.jpg"
+                      alt="SPICES"
+                      fallback="/images/spices.jpg"
+                      isContain
+                    />
+                    <div className="absolute top-0 bottom-0 -right-[1px] w-8 sm:w-10 lg:w-12 h-full pointer-events-none z-10">
+                      <svg viewBox="0 0 32 100" preserveAspectRatio="none" className="w-full h-full text-[#FAF5E8]">
+                        <path d="M32,0 L0,0 C20,28 20,72 0,100 L32,100 Z" fill="currentColor" />
+                        <path d="M0,0 C20,28 20,72 0,100" fill="none" stroke="#C9A45C" strokeWidth="2" strokeLinecap="round" />
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div className="flex-1 flex flex-col items-center justify-center p-3 sm:p-4 text-center bg-[#FAF5E8] relative z-10">
+                    <div className="flex items-center justify-center mb-1">
+                      <img
+                        src="/Icon/logo_symbol.png"
+                        alt="Logo"
+                        className="h-5 sm:h-6 w-auto object-contain drop-shadow-xs group-hover:scale-110 transition-transform duration-300"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null
+                          e.currentTarget.src = '/Icon/Logo.png'
+                        }}
+                      />
+                    </div>
+                    <h3 className="font-serif font-bold text-base sm:text-lg lg:text-xl text-[#173D2B] tracking-[0.08em] uppercase group-hover:text-[#25110B] transition-colors leading-tight">
+                      SPICES
+                    </h3>
+                    <span className="w-8 sm:w-10 h-[2px] bg-[#C9A45C]/75 mt-1.5 rounded-full group-hover:w-12 group-hover:bg-[#C9A45C] transition-all duration-300" />
+                  </div>
+                </Link>
+
+                {/* 3. NUTS */}
+                <Link
+                  to="/products#nuts"
+                  className="group relative flex flex-row items-stretch w-full h-[210px] sm:h-auto sm:aspect-[336/153] rounded-[20px] overflow-hidden border border-[#C9A45C]/45 bg-[#FAF5E8] shadow-xs hover:shadow-2xl hover:border-[#D4AF37] hover:-translate-y-2 hover:scale-[1.01] transition-all duration-300 ease-out cursor-pointer"
+                >
+                  <div className="relative w-[60%] sm:w-[62%] h-full overflow-hidden flex-shrink-0 bg-white">
+                    <CategoryMotionImage
+                      src="/images/nuts.jpg"
+                      alt="NUTS"
+                      fallback="/images/grid/nuts_photo.jpg"
+                    />
+                    <div className="absolute top-0 bottom-0 -right-[1px] w-8 sm:w-10 lg:w-12 h-full pointer-events-none z-10">
+                      <svg viewBox="0 0 32 100" preserveAspectRatio="none" className="w-full h-full text-[#FAF5E8]">
+                        <path d="M32,0 L0,0 C20,28 20,72 0,100 L32,100 Z" fill="currentColor" />
+                        <path d="M0,0 C20,28 20,72 0,100" fill="none" stroke="#C9A45C" strokeWidth="2" strokeLinecap="round" />
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div className="flex-1 flex flex-col items-center justify-center p-3 sm:p-4 text-center bg-[#FAF5E8] relative z-10">
+                    <div className="flex items-center justify-center mb-1">
+                      <img
+                        src="/Icon/logo_symbol.png"
+                        alt="Logo"
+                        className="h-5 sm:h-6 w-auto object-contain drop-shadow-xs group-hover:scale-110 transition-transform duration-300"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null
+                          e.currentTarget.src = '/Icon/Logo.png'
+                        }}
+                      />
+                    </div>
+                    <h3 className="font-serif font-bold text-base sm:text-lg lg:text-xl text-[#173D2B] tracking-[0.08em] uppercase group-hover:text-[#25110B] transition-colors leading-tight">
+                      NUTS
+                    </h3>
+                    <span className="w-8 sm:w-10 h-[2px] bg-[#C9A45C]/75 mt-1.5 rounded-full group-hover:w-12 group-hover:bg-[#C9A45C] transition-all duration-300" />
+                  </div>
+                </Link>
               </div>
 
-              {/* Top: Brand Logo for Card (NO yellow line, NO yellow badge) */}
-              <div className="relative z-10 flex flex-col items-center mb-3">
-                <img
-                  src="/Icon/Logo.png"
-                  alt="Ard Al Jannat"
-                  className="h-9 w-auto object-contain"
-                  onError={(e) => {
-                    if (!e.currentTarget.src.endsWith('Logo.jpg')) {
-                      e.currentTarget.src = '/Icon/Logo.jpg'
-                    }
-                  }}
-                />
-                <span className="text-[10px] font-black text-[#0f2d1e] tracking-wider uppercase mt-1">
-                  ARD AL JANNAT
-                </span>
+              {/* Row 2: Dry Fruits, Rice, Peas & Lentils (Balanced aspect ratio on mobile & desktop) */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 lg:gap-6">
+                {/* 4. DRY FRUITS */}
+                <Link
+                  to="/products#dry-fruits"
+                  className="group relative flex flex-row items-stretch w-full h-[210px] sm:h-auto sm:aspect-[220/153] rounded-[20px] overflow-hidden border border-[#C9A45C]/45 bg-[#FAF5E8] shadow-xs hover:shadow-2xl hover:border-[#D4AF37] hover:-translate-y-2 hover:scale-[1.01] transition-all duration-300 ease-out cursor-pointer"
+                >
+                  <div className="relative w-[62%] sm:w-[58%] h-full overflow-hidden flex-shrink-0 bg-white">
+                    <CategoryMotionImage
+                      src="/images/dryfruits.jpg"
+                      alt="DRY FRUITS"
+                      fallback="/images/grid/dry-fruits_photo.jpg"
+                    />
+                    <div className="absolute top-0 bottom-0 -right-[1px] w-7 sm:w-8 lg:w-9 h-full pointer-events-none z-10">
+                      <svg viewBox="0 0 32 100" preserveAspectRatio="none" className="w-full h-full text-[#FAF5E8]">
+                        <path d="M32,0 L0,0 C20,28 20,72 0,100 L32,100 Z" fill="currentColor" />
+                        <path d="M0,0 C20,28 20,72 0,100 L32,100 Z" fill="none" stroke="#C9A45C" strokeWidth="2" strokeLinecap="round" />
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div className="flex-1 flex flex-col items-center justify-center p-2.5 sm:p-2 text-center bg-[#FAF5E8] relative z-10">
+                    <div className="flex items-center justify-center mb-1 sm:mb-0.5">
+                      <img
+                        src="/Icon/logo_symbol.png"
+                        alt="Logo"
+                        className="h-5 sm:h-4 lg:h-5 w-auto object-contain drop-shadow-xs group-hover:scale-110 transition-transform duration-300"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null
+                          e.currentTarget.src = '/Icon/Logo.png'
+                        }}
+                      />
+                    </div>
+                    <h3 className="font-serif font-bold text-sm sm:text-xs lg:text-[15px] text-[#173D2B] tracking-[0.06em] uppercase group-hover:text-[#25110B] transition-colors leading-tight">
+                      <span className="inline sm:block">DRY </span>
+                      <span className="inline sm:block">FRUITS</span>
+                    </h3>
+                    <span className="w-7 sm:w-6 lg:w-8 h-[2px] bg-[#C9A45C]/75 mt-1 rounded-full group-hover:w-10 group-hover:bg-[#C9A45C] transition-all duration-300" />
+                  </div>
+                </Link>
+
+                {/* 5. RICE */}
+                <Link
+                  to="/products#rice"
+                  className="group relative flex flex-row items-stretch w-full h-[210px] sm:h-auto sm:aspect-[220/153] rounded-[20px] overflow-hidden border border-[#C9A45C]/45 bg-[#FAF5E8] shadow-xs hover:shadow-2xl hover:border-[#D4AF37] hover:-translate-y-2 hover:scale-[1.01] transition-all duration-300 ease-out cursor-pointer"
+                >
+                  <div className="relative w-[62%] sm:w-[58%] h-full overflow-hidden flex-shrink-0 bg-white">
+                    <CategoryMotionImage
+                      src="/images/rice.jpg"
+                      alt="RICE"
+                      fallback="/images/grid/rice_photo.jpg"
+                    />
+                    <div className="absolute top-0 bottom-0 -right-[1px] w-7 sm:w-8 lg:w-9 h-full pointer-events-none z-10">
+                      <svg viewBox="0 0 32 100" preserveAspectRatio="none" className="w-full h-full text-[#FAF5E8]">
+                        <path d="M32,0 L0,0 C20,28 20,72 0,100 L32,100 Z" fill="currentColor" />
+                        <path d="M0,0 C20,28 20,72 0,100 L32,100 Z" fill="none" stroke="#C9A45C" strokeWidth="2" strokeLinecap="round" />
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div className="flex-1 flex flex-col items-center justify-center p-2.5 sm:p-2 text-center bg-[#FAF5E8] relative z-10">
+                    <div className="flex items-center justify-center mb-1 sm:mb-0.5">
+                      <img
+                        src="/Icon/logo_symbol.png"
+                        alt="Logo"
+                        className="h-5 sm:h-4 lg:h-5 w-auto object-contain drop-shadow-xs group-hover:scale-110 transition-transform duration-300"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null
+                          e.currentTarget.src = '/Icon/Logo.png'
+                        }}
+                      />
+                    </div>
+                    <h3 className="font-serif font-bold text-sm sm:text-xs lg:text-[15px] text-[#173D2B] tracking-[0.06em] uppercase group-hover:text-[#25110B] transition-colors leading-tight">
+                      RICE
+                    </h3>
+                    <span className="w-7 sm:w-6 lg:w-8 h-[2px] bg-[#C9A45C]/75 mt-1 rounded-full group-hover:w-10 group-hover:bg-[#C9A45C] transition-all duration-300" />
+                  </div>
+                </Link>
+
+                {/* 6. PEAS & LENTILS */}
+                <Link
+                  to="/products#peas-lentils"
+                  className="group relative flex flex-row items-stretch w-full h-[210px] sm:h-auto sm:aspect-[220/153] rounded-[20px] overflow-hidden border border-[#C9A45C]/45 bg-[#FAF5E8] shadow-xs hover:shadow-2xl hover:border-[#D4AF37] hover:-translate-y-2 hover:scale-[1.01] transition-all duration-300 ease-out cursor-pointer"
+                >
+                  <div className="relative w-[62%] sm:w-[58%] h-full overflow-hidden flex-shrink-0 bg-white">
+                    <CategoryMotionImage
+                      src="/images/peas_lentils.jpg"
+                      alt="PEAS & LENTILS"
+                      fallback="/images/grid/peas-lentils_photo.jpg"
+                    />
+                    <div className="absolute top-0 bottom-0 -right-[1px] w-7 sm:w-8 lg:w-9 h-full pointer-events-none z-10">
+                      <svg viewBox="0 0 32 100" preserveAspectRatio="none" className="w-full h-full text-[#FAF5E8]">
+                        <path d="M32,0 L0,0 C20,28 20,72 0,100 L32,100 Z" fill="currentColor" />
+                        <path d="M0,0 C20,28 20,72 0,100" fill="none" stroke="#C9A45C" strokeWidth="2" strokeLinecap="round" />
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div className="flex-1 flex flex-col items-center justify-center p-2.5 sm:p-2 text-center bg-[#FAF5E8] relative z-10">
+                    <div className="flex items-center justify-center mb-1 sm:mb-0.5">
+                      <img
+                        src="/Icon/logo_symbol.png"
+                        alt="Logo"
+                        className="h-5 sm:h-4 lg:h-5 w-auto object-contain drop-shadow-xs group-hover:scale-110 transition-transform duration-300"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null
+                          e.currentTarget.src = '/Icon/Logo.png'
+                        }}
+                      />
+                    </div>
+                    <h3 className="font-serif font-bold text-xs sm:text-[11px] lg:text-xs text-[#173D2B] tracking-[0.04em] uppercase group-hover:text-[#25110B] transition-colors leading-tight">
+                      <span className="inline sm:block">PEAS &amp; </span>
+                      <span className="inline sm:block">LENTILS</span>
+                    </h3>
+                    <span className="w-7 sm:w-6 lg:w-8 h-[2px] bg-[#C9A45C]/75 mt-1 rounded-full group-hover:w-10 group-hover:bg-[#C9A45C] transition-all duration-300" />
+                  </div>
+                </Link>
               </div>
 
-              {/* Center: Main Category Image (Crystal Clear Visibility, No Cropping, Fallback Ready) */}
-              <div className="relative z-10 w-full h-44 sm:h-48 rounded-xl overflow-hidden bg-white border border-gray-100 p-2 flex items-center justify-center mb-3 shadow-xs group-hover:shadow-md transition-shadow">
-                <img
-                  src={col.categoryImage}
-                  alt={col.title}
-                  className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 drop-shadow-xs"
-                  onError={(e) => {
-                    if (col.fallbackImage && e.currentTarget.src !== col.fallbackImage) {
-                      e.currentTarget.src = col.fallbackImage
-                    }
-                  }}
-                />
-              </div>
-
-              {/* Bottom: JUST Category Name is enough (no grade, no packaging, clean) */}
-              <div className="relative z-10 w-full text-center pt-1">
-                <h3 className="text-base sm:text-lg font-black text-gray-900 group-hover:text-[#1e70bf] uppercase tracking-wider transition-colors">
-                  {col.title}
-                </h3>
-              </div>
-            </Link>
-          ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ─── DIRECT HARVEST SECTION (CRYSTAL CLEAR VIEWS OF COMMODITY IMAGES) ─── */}
-      <section className="py-16 px-4 sm:px-8 bg-gray-50 border-b border-gray-200">
+      {/* ─── 5. DIRECT HARVEST COMMODITIES (FEATURED CROP SELECTIONS) ─── */}
+      <section className="py-20 px-4 sm:px-8 bg-[#F7F4EC] border-b border-[#E7E2D5]">
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-10">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-12">
             <div>
-              <span className="text-xs uppercase tracking-widest text-[#0f2d1e] font-bold">
+              <span className="font-ui text-xs uppercase tracking-[0.25em] text-[#C9A45C] font-bold block mb-1">
                 Direct Harvest Commodities
               </span>
-              <h2 className="text-2xl sm:text-3xl font-bold font-serif text-[#0f2d1e] mt-1">
+              <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[#18372A]">
                 Featured Crop Selections
               </h2>
-              <p className="text-gray-500 text-xs sm:text-sm mt-1">
+              <p className="font-body text-[#252820]/70 text-sm mt-1 max-w-xl">
                 Premium grade agricultural commodities photographed in our commercial trading warehouse.
               </p>
             </div>
 
             <Link
               to="/products"
-              className="inline-flex items-center gap-2 bg-[#0f2d1e] text-white hover:bg-[#18462f] text-xs font-bold px-5 py-2.5 rounded-lg transition-colors shadow-xs"
+              className="inline-flex items-center gap-2 bg-[#18372A] text-white hover:bg-[#25110B] font-ui text-xs font-bold uppercase tracking-wider px-6 py-3 rounded-full transition-all shadow-xs hover:shadow-md"
             >
               <span>Explore All Products</span>
-              <ArrowRight size={13} className="text-[#c9a84c]" />
+              <ArrowRight size={13} className="text-[#C9A45C]" />
             </Link>
           </div>
 
-          {/* Grid with Crystal Clear Product Image Views (No Cropping, Inside Card ONLY Product Name, Click for Benefits) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-            {featuredCommodities.map((item) => (
-              <button
-                key={item.name}
-                type="button"
-                onClick={() => setSelectedBenefitProduct(getFullProductDetails(item))}
-                className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-lg hover:border-[#1e70bf] hover:-translate-y-0.5 transition-all duration-300 group flex flex-col text-left cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#1e70bf]/20"
-                title={`Click to view health & commercial benefits of ${item.name}`}
-              >
-                {/* Clear Bright Image Frame with object-contain to prevent any cropping */}
-                <div className="h-48 sm:h-52 bg-white flex items-center justify-center p-3 relative overflow-hidden border-b border-gray-100 w-full">
-                  <img
-                    src={item.homeImage}
-                    alt={item.name}
-                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 drop-shadow-xs"
-                  />
-                  {/* Floating hover badge */}
-                  <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black/75 backdrop-blur-xs text-white text-[10px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
-                    <Sparkles size={11} className="text-amber-400" />
-                    <span>View Benefits</span>
-                  </div>
-                </div>
+          {/* Tilted Product Cards Grid (Premium Organic Agricultural Showcase) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-6 lg:gap-7 py-3">
+            {featuredCommodities.map((item, idx) => {
+              // Alternating tilted angles (-3° to +3°)
+              const cardRotations = [
+                '-rotate-[2.5deg]',
+                'rotate-[2deg]',
+                '-rotate-[2deg]',
+                'rotate-[3deg]',
+                'rotate-[2.5deg]',
+                '-rotate-[3deg]',
+                'rotate-[2deg]',
+                '-rotate-[2.5deg]'
+              ]
+              const rotationClass = cardRotations[idx % cardRotations.length]
 
-                {/* Inside Card ONLY Name (No Subtopic, No Specs, Clean & Minimal) */}
-                <div className="py-4 px-3 text-center bg-white flex-1 flex items-center justify-center w-full group-hover:bg-blue-50/20 transition-colors">
-                  <h3 className="font-bold text-gray-900 text-sm sm:text-base group-hover:text-[#1e70bf] transition-colors">
-                    {item.name}
-                  </h3>
-                </div>
-              </button>
-            ))}
+              // Organic alternating card backgrounds: soft cream (#FAF6ED) & soft light-green (#F0F5ED)
+              const isGreenBg = [false, true, false, true, true, false, true, false][idx % 8]
+
+              // Subtle corner-line decorations on outer accent cards
+              const hasCornerLines = idx === 0 || idx === 3 || idx === 4 || idx === 7
+
+              // Custom balanced sizing for crops with zero built-in margins (Pistachio & Dry Apricot)
+              const isPistachio = item.name === 'Pistachio'
+              const isDryApricot = item.name === 'Dry Apricot'
+
+              return (
+                <Link
+                  key={item.name}
+                  to={`/products#${item.categoryId}`}
+                  className={`group relative rounded-[22px] border overflow-hidden shadow-xs hover:shadow-2xl hover:z-20 transition-all duration-300 ease-out flex flex-col justify-between text-left cursor-pointer focus:outline-hidden ${isGreenBg
+                    ? 'bg-[#F0F5ED] border-[#D5E3D2] hover:border-[#18372A]/40'
+                    : 'bg-[#FAF6ED] border-[#E6DDCA] hover:border-[#C9A45C]/60'
+                    } ${rotationClass} hover:rotate-0 hover:-translate-y-2.5 h-[350px] sm:h-[360px] lg:h-[370px]`}
+                >
+                  {/* Brand Logo Symbol in top-left corner (Same prominent scale on Mobile & PC) */}
+                  <div className="absolute top-3 left-3 sm:top-3.5 sm:left-3.5 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 backdrop-blur-xs border border-[#E6DDCA] flex items-center justify-center shadow-xs pointer-events-none z-10 group-hover:scale-110 transition-transform duration-300">
+                    <img
+                      src="/Icon/logo_symbol.png"
+                      alt="Ard Al Jannat Logo"
+                      className="w-6 h-6 sm:w-6.5 sm:h-6.5 object-contain"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null
+                        e.currentTarget.src = '/Icon/Logo.png'
+                      }}
+                    />
+                  </div>
+
+                  {/* Subtle green corner-line decoration around selected cards */}
+                  {hasCornerLines && (
+                    <>
+                      <span className="absolute top-2.5 right-2.5 w-3.5 h-3.5 border-t-2 border-r-2 border-white/80 drop-shadow-xs rounded-tr-xs pointer-events-none group-hover:border-[#C9A45C] transition-colors z-10" />
+                      <span className="absolute bottom-2.5 left-2.5 w-3.5 h-3.5 border-b-2 border-l-2 border-[#18372A]/25 rounded-bl-xs pointer-events-none group-hover:border-[#C9A45C] transition-colors z-10" />
+                    </>
+                  )}
+
+                  {/* Prominent Product Image View at Top (Pure White Canvas, Balanced Proportion) */}
+                  <div className="h-48 sm:h-52 lg:h-56 w-full relative overflow-hidden bg-white flex items-center justify-center flex-shrink-0 border-b border-[#E7E2D5]/70">
+                    <img
+                      src={item.homeImage}
+                      alt={item.name}
+                      className={`w-full h-full object-center transition-transform duration-500 drop-shadow-xs ${isPistachio
+                        ? 'object-contain p-2.5 sm:p-4 scale-95 group-hover:scale-100'
+                        : isDryApricot
+                          ? 'object-contain p-2 sm:p-3 scale-95 group-hover:scale-100'
+                          : 'object-contain sm:object-cover p-2 sm:p-0 group-hover:scale-106'
+                        }`}
+                    />
+                  </div>
+
+                  {/* Bottom Info Row: Product Name + Origin + Circular Arrow Button */}
+                  <div className="p-4 sm:p-5 flex-1 flex items-center justify-between gap-3 w-full border-t border-black/[0.06] bg-inherit">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-serif font-bold text-base sm:text-lg lg:text-xl text-[#18372A] group-hover:text-[#25110B] transition-colors truncate">
+                        {item.name}
+                      </h3>
+                      <div className="flex items-center gap-1.5 text-xs font-ui text-[#252820]/75 mt-1 truncate">
+                        <span className="font-semibold text-[#18372A]">Origin:</span>
+                        <span className="truncate">{item.origin}</span>
+                      </div>
+                    </div>
+
+                    {/* Small circular green arrow button */}
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#18372A] group-hover:bg-[#C9A45C] text-white flex items-center justify-center shadow-xs group-hover:scale-110 group-hover:shadow-md transition-all duration-300 flex-shrink-0">
+                      <ArrowUpRight size={16} className="text-white group-hover:text-[#18372A] transition-colors" />
+                    </div>
+                  </div>
+                </Link>
+              )
+            })}
           </div>
         </div>
       </section>
 
-      {/* ─── EXPORT PACKAGING & PROCESSING SOLUTIONS ─── */}
-      <section className="py-20 px-6 sm:px-12 bg-white border-b border-gray-200">
+      {/* ─── 6. EXPORT PACKAGING & PROCESSING SOLUTIONS ─── */}
+      <section className="py-20 lg:py-24 px-6 sm:px-12 bg-[#FFFFFF] border-b border-[#E7E2D5]">
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-4">
             <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-[#1e70bf] block mb-2">
+              <span className="font-ui text-xs font-bold uppercase tracking-[0.25em] text-[#C9A45C] block mb-2">
                 Packaging &amp; Processing
               </span>
-              <h2 className="text-3xl sm:text-4xl font-bold font-serif text-[#0f2d1e] tracking-tight">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading text-[#18372A] tracking-tight">
                 Export Packaging &amp; Warehousing Solutions
               </h2>
-              <p className="text-gray-600 text-sm mt-2 max-w-2xl leading-relaxed">
+              <p className="font-body text-[#252820]/75 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
                 Engineered export packaging solutions designed to withstand extended maritime voyages, lock in harvest freshness, and prevent humidity damage.
               </p>
             </div>
 
-            <div className="flex items-center gap-3 bg-gray-50 border border-gray-200 px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-700">
-              <PackageCheck size={18} className="text-[#1e70bf]" />
-              <span>Certified Food-Grade Export Packaging</span>
+            <div className="flex items-center gap-2.5 bg-[#F7F4EC] border border-[#E7E2D5] px-4 py-2.5 rounded-full font-ui text-xs font-semibold text-[#18372A]">
+              <PackageCheck size={18} className="text-[#C9A45C]" />
+              <span>Food-Grade Direct Export Packaging</span>
             </div>
           </div>
 
-          {/* Packaging Solutions Cards Grid */}
+          {/* Packaging Solutions 4-Column Grid (Old Grid Layout with Smooth Entrance & Interactive Hover Motion) */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {packagingSolutions.map((sol, idx) => {
               const IconComp = sol.icon
               return (
-                <div
+                <motion.div
                   key={idx}
-                  className="bg-gray-50/60 rounded-2xl border border-gray-200 p-6 flex flex-col justify-between hover:shadow-lg hover:border-gray-300 hover:bg-white transition-all duration-300 group"
+                  initial={{ opacity: 0, y: 35 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.55, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                  whileHover={{ y: -9, transition: { duration: 0.25, ease: 'easeOut' } }}
+                  className="bg-[#FFFFFF] rounded-2xl border border-[#E7E2D5] p-6 sm:p-7 flex flex-col justify-between hover:shadow-2xl hover:border-[#C9A45C] hover:scale-[1.015] transition-all duration-300 group cursor-default relative overflow-hidden"
                 >
+                  {/* Subtle top gold illumination line on hover */}
+                  <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#C9A45C] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-4">
-                      <div className="w-10 h-10 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-[#1e70bf] shadow-2xs group-hover:scale-105 transition-transform">
-                        <IconComp size={20} />
+                    {/* Header: Floating Icon, Badge & Number */}
+                    <div className="flex items-center justify-between gap-2 mb-5">
+                      <div className="w-12 h-12 rounded-xl bg-[#F7F4EC] border border-[#E7E2D5] flex items-center justify-center text-[#18372A] shadow-2xs group-hover:bg-[#18372A] group-hover:text-[#C9A45C] group-hover:scale-115 group-hover:-translate-y-1.5 group-hover:rotate-[-4deg] transition-all duration-300">
+                        <IconComp size={22} />
                       </div>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${sol.badgeColor}`}>
-                        {sol.badge}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className={`font-ui text-[10px] font-bold px-2.5 py-1 rounded-full transition-transform duration-300 group-hover:scale-105 ${sol.badgeColor}`}>
+                          {sol.badge}
+                        </span>
+                        <span className="font-heading text-lg font-light text-[#E7E2D5] group-hover:text-[#C9A45C] group-hover:scale-110 transition-all duration-300 select-none">
+                          {sol.num}
+                        </span>
+                      </div>
                     </div>
 
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
+                    <span className="font-ui text-[10px] font-bold uppercase tracking-wider text-[#252820]/50 block mb-1">
                       {sol.category}
                     </span>
-                    <h3 className="text-base font-bold text-gray-900 mb-2 group-hover:text-[#1e70bf] transition-colors">
+                    <h3 className="font-heading text-lg font-bold text-[#18372A] mb-2 group-hover:text-[#25110B] group-hover:translate-x-1 transition-all duration-300">
                       {sol.title}
                     </h3>
-                    <p className="text-xs text-gray-600 leading-relaxed mb-5">
+                    <p className="font-body text-xs text-[#252820]/75 leading-relaxed mb-4">
                       {sol.desc}
                     </p>
+
+                    {/* Suitable For Mini Tag Strip */}
+                    <div className="mb-4 py-1 px-2.5 rounded-lg bg-[#F7F4EC] border border-[#E7E2D5] flex items-center gap-2 group-hover:border-[#C9A45C]/40 group-hover:bg-[#FAF6ED] transition-colors">
+                      <span className="font-ui text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-[#18372A] text-white">
+                        For
+                      </span>
+                      <span className="font-ui text-[11px] font-medium text-[#18372A] truncate">
+                        {sol.suitableFor}
+                      </span>
+                    </div>
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200/80 space-y-1.5">
+                  <div className="pt-4 border-t border-[#E7E2D5] space-y-2">
                     {sol.specs.map((item, sIdx) => (
-                      <div key={sIdx} className="flex items-center gap-2 text-xs text-gray-700">
-                        <CheckCircle2 size={12} className="text-[#0f2d1e] flex-shrink-0" />
-                        <span className="text-[11px] font-medium">{item}</span>
+                      <div
+                        key={sIdx}
+                        className="flex items-center gap-2 text-xs text-[#252820]/80 group-hover:translate-x-1 transition-transform duration-300"
+                        style={{ transitionDelay: `${sIdx * 45}ms` }}
+                      >
+                        <CheckCircle2 size={13} className="text-[#18372A] group-hover:text-[#C9A45C] group-hover:scale-115 transition-all duration-300 flex-shrink-0" />
+                        <span className="font-ui text-[11px] font-medium">{item}</span>
                       </div>
                     ))}
                   </div>
-                </div>
+                </motion.div>
               )
             })}
           </div>
 
           {/* Global Logistics Capabilities Bar */}
-          <div className="mt-10 bg-gradient-to-r from-[#0f2d1e] to-[#18462f] text-white p-6 sm:p-8 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
-            <div className="space-y-1 text-center md:text-left">
-              <h4 className="text-base sm:text-lg font-bold">Standardized International Shipping Terms</h4>
-              <p className="text-white/80 text-xs sm:text-sm">
+          <div className="mt-12 bg-gradient-to-r from-[#18372A] via-[#1e4635] to-[#25110B] text-white p-7 sm:p-9 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl border border-[#C9A45C]/30">
+            <div className="space-y-1.5 text-center md:text-left">
+              <h4 className="font-heading text-lg sm:text-xl font-bold text-[#FFFFFF]">Standardized International Shipping Terms</h4>
+              <p className="font-body text-[#F7F4EC]/85 text-xs sm:text-sm">
                 We support flexible contracting: FOB (Origin Ports), CIF (Worldwide Delivery), CFR, and Ex-Warehouse Dubai.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-xs px-3.5 py-1.5 rounded-lg text-xs font-medium">
-                <CheckCircle2 size={14} className="text-emerald-400" />
+              <div className="flex items-center gap-2 bg-[#FFFFFF]/10 backdrop-blur-md px-4 py-2 rounded-full font-ui text-xs font-medium text-white border border-white/10">
+                <CheckCircle2 size={14} className="text-[#C9A45C]" />
                 <span>20ft &amp; 40ft FCL Bulk</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-xs px-3.5 py-1.5 rounded-lg text-xs font-medium">
-                <FileCheck size={14} className="text-emerald-400" />
+              <div className="flex items-center gap-2 bg-[#FFFFFF]/10 backdrop-blur-md px-4 py-2 rounded-full font-ui text-xs font-medium text-white border border-white/10">
+                <FileCheck size={14} className="text-[#C9A45C]" />
                 <span>Dubai Chamber COO</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-xs px-3.5 py-1.5 rounded-lg text-xs font-medium">
-                <ShieldCheck size={14} className="text-emerald-400" />
+              <div className="flex items-center gap-2 bg-[#FFFFFF]/10 backdrop-blur-md px-4 py-2 rounded-full font-ui text-xs font-medium text-white border border-white/10">
+                <ShieldCheck size={14} className="text-[#C9A45C]" />
                 <span>Phytosanitary Clearance</span>
               </div>
             </div>
@@ -656,136 +1055,178 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─── PRE-SHIPMENT QUALITY ASSURANCE (MOVED ABOVE CARD, WHITE BG) ─── */}
-      <section className="bg-white py-20 px-6 sm:px-12 border-b border-gray-200">
+      {/* ─── 7. PRE-SHIPMENT QUALITY ASSURANCE ─── */}
+      <section className="bg-[#F7F4EC] py-20 px-6 sm:px-12 border-b border-[#E7E2D5]">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#c9a84c] mb-2 block">
+            <span className="font-ui text-xs font-bold uppercase tracking-[0.25em] text-[#C9A45C] mb-2 block">
               Quality Assurance
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold font-serif text-[#0f2d1e]">
-              Pre-Shipment Inspection Protocol
+            <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[#18372A]">
+              Direct Export Supply Protocol
             </h2>
-            <p className="text-gray-600 text-sm mt-3">
-              We eliminate quality risks before consignments leave port through mandatory batch testing.
+            <p className="font-body text-[#252820]/75 text-sm mt-3">
+              We ensure consistent quality standards before consignments leave port through direct trade controls.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="p-6 rounded-xl border border-gray-200 bg-gray-50/50 flex flex-col md:flex-row items-center md:items-start gap-4">
-              <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
-                <ShieldCheck size={26} />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-gray-900 mb-1">Laboratory Certified</h3>
-                <p className="text-xs text-gray-600 leading-relaxed">
-                  Every batch is inspected for moisture, purity, aflatoxin, and physical grading by certified inspectors.
-                </p>
-              </div>
-            </div>
-
-            <div className="p-6 rounded-xl border border-gray-200 bg-gray-50/50 flex flex-col md:flex-row items-center md:items-start gap-4">
-              <div className="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0">
-                <Truck size={26} />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-gray-900 mb-1">Containerized Export</h3>
-                <p className="text-xs text-gray-600 leading-relaxed">
-                  Year-round availability with Full Container Load (FCL) and palletized consolidation for distributors and supermarket chains.
-                </p>
-              </div>
-            </div>
-
-            <div className="p-6 rounded-xl border border-gray-200 bg-gray-50/50 flex flex-col md:flex-row items-center md:items-start gap-4">
-              <div className="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0">
-                <Headphones size={26} />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-gray-900 mb-1">Instant Commercial Support</h3>
-                <p className="text-xs text-gray-600 leading-relaxed">
-                  Direct commercial responses via phone and WhatsApp from Managing Director Muhammad Usman within 24 hours.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── NEW SECTION 2: COMMERCIAL EXPORT & B2B INDUSTRY SECTORS ─── */}
-      <section className="py-20 px-6 sm:px-12 bg-gray-50 border-b border-gray-200">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#1e70bf] mb-2 block">
-              B2B Commercial Solutions
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-bold font-serif text-[#0f2d1e]">
-              Serving Key International Food Sectors
-            </h2>
-            <p className="text-gray-600 text-sm mt-3 leading-relaxed">
-              From industrial manufacturing ingredients to supermarket retail programs, our flexible bulk packaging and calibrated grading meet exact commercial specifications.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {industrySectors.map((sector, idx) => {
-              const IconComp = sector.icon
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+            {[
+              {
+                num: '01',
+                icon: ShieldCheck,
+                title: 'Quality Verified',
+                desc: 'Every batch is selected and graded for moisture, purity, and direct export quality.'
+              },
+              {
+                num: '02',
+                icon: Truck,
+                title: 'Containerized Export',
+                desc: 'Year-round availability with Full Container Load (FCL) and palletized consolidation for distributors and supermarket chains.'
+              },
+              {
+                num: '03',
+                icon: Headphones,
+                title: 'Instant Commercial Support',
+                desc: 'Direct commercial responses via phone and WhatsApp from Managing Director Muhammad Usman within 24 hours.'
+              }
+            ].map((item, idx) => {
+              const IconComp = item.icon
               return (
-                <div
+                <motion.div
                   key={idx}
-                  className="bg-white rounded-2xl border border-gray-200 p-6 flex flex-col justify-between shadow-xs hover:shadow-xl hover:border-[#1e70bf] transition-all duration-300 group"
+                  initial={{ opacity: 0, y: 35 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.55, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                  whileHover={{ y: -9, transition: { duration: 0.25, ease: 'easeOut' } }}
+                  className="p-7 rounded-2xl border border-[#E7E2D5] bg-[#FFFFFF] shadow-xs hover:border-[#C9A45C] hover:shadow-2xl hover:scale-[1.015] transition-all duration-300 flex flex-col sm:flex-row items-start gap-4 group cursor-default relative overflow-hidden"
                 >
-                  <div>
-                    <div className="w-12 h-12 rounded-xl bg-blue-50 text-[#1e70bf] flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                      <IconComp size={24} />
-                    </div>
+                  {/* Subtle top gold illumination line on hover */}
+                  <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#C9A45C] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
-                      {sector.badge}
-                    </span>
-                    <h3 className="text-base font-bold text-gray-900 mb-3 group-hover:text-[#1e70bf] transition-colors">
-                      {sector.title}
-                    </h3>
-                    <p className="text-xs text-gray-600 leading-relaxed mb-6">
-                      {sector.description}
+                  <div className="w-13 h-13 rounded-xl bg-[#F7F4EC] border border-[#E7E2D5] text-[#18372A] flex items-center justify-center flex-shrink-0 shadow-2xs group-hover:bg-[#18372A] group-hover:text-[#C9A45C] group-hover:scale-115 group-hover:-translate-y-1.5 group-hover:rotate-[-4deg] transition-all duration-300">
+                    <IconComp size={24} />
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <h3 className="font-heading text-lg font-bold text-[#18372A] group-hover:text-[#25110B] group-hover:translate-x-1 transition-all duration-300">
+                        {item.title}
+                      </h3>
+                      <span className="font-heading text-base font-light text-[#E7E2D5] group-hover:text-[#C9A45C] transition-colors select-none">
+                        {item.num}
+                      </span>
+                    </div>
+                    <p className="font-body text-xs sm:text-sm text-[#252820]/75 leading-relaxed">
+                      {item.desc}
                     </p>
                   </div>
-
-                  <div className="pt-4 border-t border-gray-100 space-y-2">
-                    {sector.points.map((pt, pIdx) => (
-                      <div key={pIdx} className="flex items-center gap-2 text-xs text-gray-700">
-                        <CheckCircle2 size={13} className="text-[#0f2d1e] flex-shrink-0" />
-                        <span className="font-medium text-[11px] sm:text-xs">{pt}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                </motion.div>
               )
             })}
           </div>
         </div>
       </section>
 
-      {/* ─── COMMERCIAL DESK SECTION (WHITE BG AS REQUESTED) ─── */}
-      <section className="bg-white text-gray-900 py-16 px-6 sm:px-12 border-b border-gray-200">
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 text-center lg:text-left bg-gray-50 p-8 sm:p-12 rounded-2xl border border-gray-200">
+      {/* ─── 8. COMMERCIAL EXPORT & B2B INDUSTRY SECTORS ─── */}
+      <section className="py-20 px-6 sm:px-12 bg-[#FFFFFF] border-b border-[#E7E2D5]">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <span className="font-ui text-xs font-bold uppercase tracking-[0.25em] text-[#C9A45C] mb-2 block">
+              B2B Commercial Solutions
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[#18372A]">
+              Serving Key International Food Sectors
+            </h2>
+            <p className="font-body text-[#252820]/75 text-sm mt-3 leading-relaxed">
+              From industrial manufacturing ingredients to supermarket retail programs, our flexible bulk packaging and calibrated grading meet exact commercial specifications.
+            </p>
+          </div>
+
+          {/* B2B Industry Sectors 4-Column Grid with Smooth Entrance & Interactive Hover Motion */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {industrySectors.map((sector, idx) => {
+              const IconComp = sector.icon
+              return (
+                <motion.div
+                  key={idx}
+                  initial={{ opacity: 0, y: 35 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.55, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                  whileHover={{ y: -9, transition: { duration: 0.25, ease: 'easeOut' } }}
+                  className="bg-[#FFFFFF] rounded-2xl border border-[#E7E2D5] p-6 sm:p-7 flex flex-col justify-between hover:shadow-2xl hover:border-[#C9A45C] hover:scale-[1.015] transition-all duration-300 group cursor-default relative overflow-hidden"
+                >
+                  {/* Subtle top gold illumination line on hover */}
+                  <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#C9A45C] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+                  <div>
+                    {/* Header: Floating Icon, Badge & Number */}
+                    <div className="flex items-center justify-between gap-2 mb-5">
+                      <div className="w-12 h-12 rounded-xl bg-[#F7F4EC] border border-[#E7E2D5] flex items-center justify-center text-[#18372A] shadow-2xs group-hover:bg-[#18372A] group-hover:text-[#C9A45C] group-hover:scale-115 group-hover:-translate-y-1.5 group-hover:rotate-[-4deg] transition-all duration-300">
+                        <IconComp size={22} />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className={`font-ui text-[10px] font-bold px-2.5 py-1 rounded-full transition-transform duration-300 group-hover:scale-105 ${sector.badgeColor}`}>
+                          {sector.badge}
+                        </span>
+                        <span className="font-heading text-lg font-light text-[#E7E2D5] group-hover:text-[#C9A45C] group-hover:scale-110 transition-all duration-300 select-none">
+                          {sector.num}
+                        </span>
+                      </div>
+                    </div>
+
+                    <span className="font-ui text-[10px] font-bold uppercase tracking-wider text-[#252820]/50 block mb-1">
+                      {sector.category}
+                    </span>
+                    <h3 className="font-heading text-lg font-bold text-[#18372A] mb-2 group-hover:text-[#25110B] group-hover:translate-x-1 transition-all duration-300">
+                      {sector.title}
+                    </h3>
+                    <p className="font-body text-xs text-[#252820]/75 leading-relaxed mb-6">
+                      {sector.description}
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t border-[#E7E2D5] space-y-2">
+                    {sector.points.map((pt, pIdx) => (
+                      <div
+                        key={pIdx}
+                        className="flex items-center gap-2 text-xs text-[#252820]/80 group-hover:translate-x-1 transition-transform duration-300"
+                        style={{ transitionDelay: `${pIdx * 45}ms` }}
+                      >
+                        <CheckCircle2 size={13} className="text-[#18372A] group-hover:text-[#C9A45C] group-hover:scale-115 transition-all duration-300 flex-shrink-0" />
+                        <span className="font-ui font-medium text-[11px] sm:text-xs">{pt}</span>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 9. COMMERCIAL DESK SECTION (CALLOUT BOX) ─── */}
+      <section className="bg-[#F7F4EC] text-[#252820] py-18 px-6 sm:px-12 border-b border-[#E7E2D5]">
+        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 text-center lg:text-left bg-[#FFFFFF] p-8 sm:p-12 rounded-3xl border border-[#E7E2D5] shadow-md">
           <div>
-            <span className="text-xs uppercase tracking-widest text-[#1e70bf] font-bold">
+            <span className="font-ui text-xs uppercase tracking-[0.25em] text-[#C9A45C] font-bold block mb-1">
               Commercial Desk
             </span>
-            <h2 className="text-2xl sm:text-3xl font-bold font-serif text-[#0f2d1e] mt-1 mb-2">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-heading text-[#18372A] mt-1 mb-2">
               Have a Specific Requirement or Looking for Wholesale Samples?
             </h2>
-            <p className="text-gray-600 text-sm max-w-xl">
+            <p className="font-body text-[#252820]/75 text-sm max-w-xl">
               Connect directly with Managing Director Muhammad Usman and our procurement specialists for CIF / FOB quotations.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-3.5">
             <a
               href="tel:+971506882868"
-              className="inline-flex items-center gap-2 bg-white text-gray-900 font-bold text-xs px-5 py-3 rounded-lg border border-gray-300 hover:bg-gray-100 transition-colors shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-2 bg-[#FFFFFF] text-[#18372A] font-ui font-semibold text-xs px-5 py-3.5 rounded-full border border-[#E7E2D5] hover:bg-[#F7F4EC] transition-colors shadow-xs cursor-pointer"
             >
-              <Phone size={14} className="text-[#0f2d1e]" />
+              <Phone size={14} className="text-[#C9A45C]" />
               <span>Call +971 50 6882868</span>
             </a>
 
@@ -793,7 +1234,7 @@ export default function Home() {
               href="https://wa.me/971506882868"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-[#25D366] text-black font-bold text-xs px-5 py-3 rounded-lg hover:bg-[#20ba59] transition-colors shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-2 bg-[#25D366] text-black font-ui font-bold text-xs px-5 py-3.5 rounded-full hover:bg-[#20ba59] transition-colors shadow-xs cursor-pointer"
             >
               <WhatsAppIcon size={16} className="text-black" />
               <span>WhatsApp Message</span>
@@ -801,7 +1242,7 @@ export default function Home() {
 
             <Link
               to="/contact"
-              className="inline-flex items-center gap-2 bg-[#0f2d1e] text-white font-bold text-xs px-5 py-3 rounded-lg hover:bg-[#18462f] transition-colors shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-2 bg-[#E96345] hover:bg-[#d85535] text-white font-ui font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-full transition-all shadow-md shadow-[#E96345]/20 cursor-pointer"
             >
               <span>Contact Trade Desk</span>
               <ArrowRight size={14} />
@@ -809,12 +1250,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* Interactive Product Benefits Modal */}
-      <ProductBenefitsModal
-        product={selectedBenefitProduct}
-        onClose={() => setSelectedBenefitProduct(null)}
-      />
 
     </div>
   )

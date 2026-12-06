@@ -1,32 +1,44 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Package, Globe, Search, X, ChevronRight, Sparkles } from 'lucide-react'
+import { Search, X, ChevronRight } from 'lucide-react'
 import WhatsAppIcon from '../components/WhatsAppIcon'
-import ProductBenefitsModal from '../components/ProductBenefitsModal'
 import { productCategories } from '../data/productsData'
 
 export default function ProductsPage() {
   const [selectedFilter, setSelectedFilter] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedBenefitProduct, setSelectedBenefitProduct] = useState(null)
   const location = useLocation()
 
   const filterOptions = [
     { id: 'all', label: 'All Commodities' },
+    { id: 'coffee', label: 'Coffee' },
+    { id: 'rice', label: 'Basmati Rice' },
     { id: 'spices', label: 'Spices & Seasonings' },
-    { id: 'nuts-dry-fruits', label: 'Nuts & Dry Fruits' },
-    { id: 'coffee-rice', label: 'Coffee & Basmati Rice' },
-    { id: 'peas-lentils', label: 'Pulses & Lentils' },
+    { id: 'nuts', label: 'Nuts' },
+    { id: 'dry-fruits', label: 'Dry Fruits' },
+    { id: 'peas-lentils', label: 'Peas & Lentils' },
   ]
 
   // Detect URL Hash on mount or route change (e.g. /products#spices)
   useEffect(() => {
     if (location.hash) {
       const hashId = location.hash.replace('#', '')
-      if (hashId === 'nuts' || hashId === 'dry-fruits') {
-        setSelectedFilter('nuts-dry-fruits')
-      } else if (hashId === 'coffee' || hashId === 'rice') {
-        setSelectedFilter('coffee-rice')
+      if (hashId === 'coffee') {
+        setSelectedFilter('coffee')
+      } else if (hashId === 'rice') {
+        setSelectedFilter('rice')
+      } else if (hashId === 'spices') {
+        setSelectedFilter('spices')
+      } else if (hashId === 'nuts') {
+        setSelectedFilter('nuts')
+      } else if (hashId === 'dry-fruits') {
+        setSelectedFilter('dry-fruits')
+      } else if (hashId === 'peas-lentils') {
+        setSelectedFilter('peas-lentils')
+      } else if (hashId === 'coffee-rice') {
+        setSelectedFilter('coffee')
+      } else if (hashId === 'nuts-dry-fruits') {
+        setSelectedFilter('nuts')
       } else if (filterOptions.some(opt => opt.id === hashId)) {
         setSelectedFilter(hashId)
       }
@@ -39,10 +51,14 @@ export default function ProductsPage() {
   const filteredCategories = productCategories
     .filter(cat => {
       if (selectedFilter === 'all') return true
+      if (selectedFilter === 'coffee') return cat.id === 'coffee'
+      if (selectedFilter === 'rice') return cat.id === 'rice'
       if (selectedFilter === 'spices') return cat.id === 'spices'
-      if (selectedFilter === 'nuts-dry-fruits') return cat.id === 'nuts' || cat.id === 'dry-fruits'
-      if (selectedFilter === 'coffee-rice') return cat.id === 'coffee' || cat.id === 'rice'
+      if (selectedFilter === 'nuts') return cat.id === 'nuts'
+      if (selectedFilter === 'dry-fruits') return cat.id === 'dry-fruits'
       if (selectedFilter === 'peas-lentils') return cat.id === 'peas-lentils'
+      if (selectedFilter === 'coffee-rice') return cat.id === 'coffee' || cat.id === 'rice'
+      if (selectedFilter === 'nuts-dry-fruits') return cat.id === 'nuts' || cat.id === 'dry-fruits'
       return cat.id === selectedFilter
     })
     .filter(cat => {
@@ -54,40 +70,39 @@ export default function ProductsPage() {
     })
 
   return (
-    <div className="bg-[#fcfcfc] text-gray-800">
-      
-      {/* ─── Page Banner (Centered, Clean White) ─── */}
-      <div className="bg-white border-b border-gray-200 py-12 sm:py-16 px-4 sm:px-8 text-center">
+    <div className="bg-[#F7F4EC] text-[#252820] font-body">
+
+      {/* ─── Page Banner (Editorial Header with Header Clearance) ─── */}
+      <div className="bg-[#FFFFFF] border-b border-[#E7E2D5] pt-28 sm:pt-36 pb-14 sm:pb-16 px-4 sm:px-8 text-center">
         <div className="max-w-3xl mx-auto">
-          <span className="text-xs uppercase tracking-widest text-[#1e70bf] font-bold block mb-2">
+          <span className="font-ui text-xs uppercase tracking-[0.25em] text-[#C9A45C] font-bold block mb-2">
             Export Commodities
           </span>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-serif text-[#0f2d1e] mb-3">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading text-[#18372A] mb-3">
             Product Portfolio &amp; Technical Specifications
           </h1>
-          <p className="text-gray-600 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
-            Real camera-inspected quality agricultural commodities ready for bulk containerized shipment and regional distribution.
+          <p className="font-body text-[#252820]/75 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+            High-grade agricultural commodities ready for bulk containerized shipment and direct export distribution.
           </p>
         </div>
       </div>
 
-      {/* ─── Search & Category Filter Bar (Centered, Neat, Pill Badges Matching Design) ─── */}
-      <div className="bg-white border-b border-gray-200 sticky top-[73px] z-30 shadow-xs py-4 px-4 sm:px-8">
+      {/* ─── Search & Category Filter Bar (Refined Sticky Bar with Header Clearance) ─── */}
+      <div className="bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E7E2D5] sticky top-[72px] sm:top-[82px] z-30 shadow-xs py-4 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto flex flex-col items-center gap-4 text-center">
-          
-          {/* Centered Category Buttons - Pill style with coral active and dark inactive buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+
+          {/* Centered Category Buttons - Pill style */}
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
             {filterOptions.map((opt) => {
               const isSelected = selectedFilter === opt.id
               return (
                 <button
                   key={opt.id}
                   onClick={() => setSelectedFilter(opt.id)}
-                  className={`text-[11px] sm:text-xs px-5 sm:px-6 py-2.5 sm:py-3 rounded-full font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#eb5a36] text-white shadow-md shadow-[#eb5a36]/25 ring-2 ring-[#eb5a36]/30 scale-[1.02]'
-                      : 'bg-[#18181b] text-zinc-100 border border-zinc-700/60 hover:bg-[#27272a] hover:text-white shadow-xs'
-                  }`}
+                  className={`font-ui text-[11px] sm:text-xs px-5 sm:px-6 py-2.5 rounded-full font-bold uppercase tracking-[0.1em] transition-all duration-200 cursor-pointer ${isSelected
+                    ? 'bg-[#E96345] text-white shadow-md shadow-[#E96345]/25 scale-[1.02]'
+                    : 'bg-[#F7F4EC] text-[#18372A] border border-[#E7E2D5] hover:border-[#C9A45C] hover:bg-[#FFFFFF]'
+                    }`}
                 >
                   {opt.label}
                 </button>
@@ -97,18 +112,18 @@ export default function ProductsPage() {
 
           {/* Centered Keyword Search Input */}
           <div className="relative w-full max-w-md">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#252820]/40" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by commodity name (e.g. pepper, cashew, rice)..."
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-10 pr-9 py-2.5 text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#1e70bf] focus:ring-2 focus:ring-[#1e70bf]/20 focus:bg-white transition-all shadow-2xs"
+              className="w-full bg-[#F7F4EC] border border-[#E7E2D5] rounded-full pl-10 pr-9 py-2.5 font-ui text-xs text-[#252820] placeholder-[#252820]/50 focus:outline-none focus:border-[#18372A] focus:bg-[#FFFFFF] transition-all shadow-2xs"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#252820]/50 hover:text-[#252820] cursor-pointer"
               >
                 <X size={14} />
               </button>
@@ -119,13 +134,13 @@ export default function ProductsPage() {
       </div>
 
       {/* ─── Product Catalog Grid ─── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-14 space-y-12">
         {filteredCategories.length === 0 ? (
-          <div className="text-center py-20 bg-white rounded-2xl border border-gray-200">
-            <p className="text-gray-500 text-sm">No products found matching "{searchQuery}".</p>
+          <div className="text-center py-20 bg-[#FFFFFF] rounded-3xl border border-[#E7E2D5]">
+            <p className="font-body text-[#252820]/60 text-sm">No products found matching "{searchQuery}".</p>
             <button
               onClick={() => { setSearchQuery(''); setSelectedFilter('all') }}
-              className="mt-3 text-xs text-[#1e70bf] font-bold underline cursor-pointer"
+              className="mt-3 font-ui text-xs text-[#18372A] font-bold underline cursor-pointer"
             >
               Clear search &amp; filters
             </button>
@@ -135,79 +150,82 @@ export default function ProductsPage() {
             <div
               key={cat.id}
               id={cat.id}
-              className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-md transition-shadow"
+              className="bg-[#FFFFFF] rounded-3xl border border-[#E7E2D5] overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300"
             >
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
-                
-                {/* Category Main Image & Heading ONLY (All extra text/origins/packing removed) */}
-                <div className="lg:col-span-4 flex flex-col bg-white border-b lg:border-b-0 lg:border-r border-gray-200">
-                  <div className="relative h-64 sm:h-72 lg:h-full w-full min-h-[260px] overflow-hidden bg-gray-50 group flex flex-col">
-                    <div className="flex-1 w-full overflow-hidden relative flex items-center justify-center p-3">
+
+                {/* Category Main Image & Heading ONLY */}
+                <div className="lg:col-span-4 flex flex-col bg-[#F7F4EC]/60 border-b lg:border-b-0 lg:border-r border-[#E7E2D5]">
+                  <div className="relative h-80 sm:h-96 lg:h-full w-full min-h-[340px] sm:min-h-[380px] overflow-hidden group flex flex-col">
+                    <div className="flex-1 w-full overflow-hidden relative flex items-center justify-center p-4 sm:p-6">
                       <img
                         src={cat.image}
                         alt={cat.name}
-                        className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-contain group-hover:scale-106 transition-transform duration-500 drop-shadow-sm"
                       />
                     </div>
-                    <div className="p-4 bg-white border-t border-gray-100 text-center">
-                      <h2 className="text-xl sm:text-2xl font-bold font-serif text-[#0f2d1e] tracking-wide uppercase">
+                    <div className="p-5 bg-[#FFFFFF] border-t border-[#E7E2D5] text-center">
+                      <h2 className="text-xl sm:text-2xl font-bold font-heading text-[#18372A] tracking-wide uppercase">
                         {cat.name}
                       </h2>
                     </div>
                   </div>
                 </div>
 
-                {/* Sub-Products List (Image and Heading Only, Clean & Neat) */}
+                {/* Sub-Products List */}
                 <div className="lg:col-span-8 p-6 lg:p-8 flex flex-col justify-between">
                   <div>
-                    <div className="flex flex-col sm:flex-row items-center justify-between mb-6 border-b border-gray-100 pb-3 gap-2 text-center sm:text-left">
-                      <h3 className="text-sm font-bold uppercase tracking-wider text-gray-800">
+                    <div className="flex flex-col sm:flex-row items-center justify-between mb-6 border-b border-[#E7E2D5] pb-3 gap-2 text-center sm:text-left">
+                      <h3 className="font-ui text-sm font-bold uppercase tracking-wider text-[#18372A]">
                         {cat.name} Products Available for Export
                       </h3>
-                      <span className="text-xs text-[#0f2d1e] font-semibold bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                      <span className="font-ui text-xs text-[#18372A] font-semibold bg-[#18372A]/10 px-3 py-1 rounded-full border border-[#18372A]/20">
                         {cat.items.length} Products
                       </span>
                     </div>
 
-                    {/* Sub Category Cards - Image & Heading ONLY, Click to View Benefits */}
+                    {/* Sub Category Cards */}
                     <div className={`grid gap-5 ${cat.items.length === 1 ? 'grid-cols-1 max-w-xs' : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3'}`}>
                       {cat.items.map((it) => (
-                        <button
+                        <div
                           key={it.name}
-                          type="button"
-                          onClick={() => setSelectedBenefitProduct({ ...it, categoryName: cat.name })}
-                          className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-lg hover:border-[#1e70bf] hover:-translate-y-0.5 transition-all duration-300 group flex flex-col text-left cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#1e70bf]/20"
-                          title={`Click to view health & commercial benefits of ${it.name}`}
+                          className="bg-[#FFFFFF] rounded-2xl border border-[#E7E2D5] overflow-hidden shadow-2xs hover:shadow-md hover:border-[#C9A45C]/50 transition-all duration-300 group flex flex-col text-left"
                         >
-                          {/* Card Image - Clear, Prominent & Neat */}
-                          <div className="h-44 sm:h-48 md:h-52 w-full overflow-hidden bg-gray-50 relative flex items-center justify-center border-b border-gray-100">
+                          {/* Card Image */}
+                          <div className="h-56 sm:h-60 md:h-52 w-full overflow-hidden bg-[#F7F4EC]/40 relative flex items-center justify-center border-b border-[#E7E2D5] p-3">
                             <img
                               src={it.image}
                               alt={it.name}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                              className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500"
+                              onError={(e) => {
+                                if (it.fallbackImage && e.currentTarget.src !== it.fallbackImage) {
+                                  e.currentTarget.onerror = null
+                                  e.currentTarget.src = it.fallbackImage
+                                }
+                              }}
                             />
-                            {/* Floating hover badge */}
-                            <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black/75 backdrop-blur-xs text-white text-[10px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
-                              <Sparkles size={11} className="text-amber-400" />
-                              <span>View Benefits</span>
-                            </div>
                           </div>
 
-                          {/* Heading ONLY - Clean, Centered, Bold */}
-                          <div className="p-3.5 text-center bg-white flex items-center justify-center min-h-[52px] w-full group-hover:bg-blue-50/20 transition-colors">
-                            <h4 className="font-bold text-gray-900 text-sm tracking-wide group-hover:text-[#1e70bf] transition-colors">
+                          {/* Heading & Origin */}
+                          <div className="p-3.5 text-center bg-[#FFFFFF] flex flex-col items-center justify-center min-h-[52px] w-full">
+                            <h4 className="font-heading font-bold text-[#18372A] text-sm tracking-wide">
                               {it.name}
                             </h4>
+                            {it.origin && (
+                              <span className="font-ui text-[11px] text-[#252820]/60 mt-0.5">
+                                Origin: {it.origin}
+                              </span>
+                            )}
                           </div>
-                        </button>
+                        </div>
                       ))}
                     </div>
                   </div>
 
                   {/* Category Bottom Action Bar */}
-                  <div className="pt-6 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3 text-xs mt-8">
-                    <span className="text-gray-500">
-                      Standard Supply: <strong>20ft / 40ft FCL Bulk or Pallets</strong>
+                  <div className="pt-6 border-t border-[#E7E2D5] flex flex-wrap items-center justify-between gap-3 text-xs mt-8">
+                    <span className="font-body text-[#252820]/75">
+                      Standard Supply: <strong className="text-[#18372A]">20ft / 40ft FCL Bulk or Pallets</strong>
                     </span>
 
                     <div className="flex items-center gap-2">
@@ -215,7 +233,7 @@ export default function ProductsPage() {
                         href={`https://wa.me/971506882868?text=${encodeURIComponent(`Hello Muhammad Usman, I would like to inquire about bulk specifications for ${cat.name}.`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 bg-[#25D366] text-black font-semibold px-3.5 py-2 rounded-lg hover:bg-[#20ba59] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 bg-[#25D366] text-black font-ui font-semibold px-4 py-2 rounded-full hover:bg-[#20ba59] transition-colors cursor-pointer shadow-xs"
                       >
                         <WhatsAppIcon size={14} className="text-black" />
                         <span>Inquire on WhatsApp</span>
@@ -223,10 +241,10 @@ export default function ProductsPage() {
 
                       <Link
                         to="/contact"
-                        className="inline-flex items-center gap-1 bg-[#0f2d1e] text-white hover:bg-[#18462f] font-semibold px-3.5 py-2 rounded-lg transition-colors"
+                        className="inline-flex items-center gap-1.5 bg-[#18372A] text-white hover:bg-[#25110B] font-ui font-semibold px-4 py-2 rounded-full transition-colors shadow-xs"
                       >
                         <span>Inquire Desk</span>
-                        <ChevronRight size={13} className="text-[#c9a84c]" />
+                        <ChevronRight size={13} className="text-[#C9A45C]" />
                       </Link>
                     </div>
                   </div>
@@ -240,31 +258,25 @@ export default function ProductsPage() {
       </div>
 
       {/* ─── Bottom Custom Requirement Box ─── */}
-      <section className="bg-white py-14 px-4 border-t border-gray-200">
+      <section className="bg-[#FFFFFF] py-18 px-6 sm:px-12 border-t border-[#E7E2D5]">
         <div className="max-w-4xl mx-auto text-center space-y-4">
-          <h3 className="text-2xl font-bold font-serif text-[#0f2d1e]">
+          <h3 className="text-2xl sm:text-3xl font-bold font-heading text-[#18372A]">
             Looking for a Specific Crop Year, Calibration, or Private Brand Packing?
           </h3>
-          <p className="text-gray-600 text-sm max-w-2xl mx-auto">
+          <p className="font-body text-[#252820]/75 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
             Our trade desk in Dubai arranges customized bulk container loads, specific moisture calibrations, and personalized brand packaging.
           </p>
-          <div className="pt-2">
+          <div className="pt-3">
             <Link
               to="/contact"
-              className="inline-flex items-center gap-2 bg-[#0f2d1e] text-white hover:bg-[#18462f] font-semibold text-xs px-6 py-3 rounded transition-colors"
+              className="inline-flex items-center gap-2 bg-[#E96345] hover:bg-[#d85535] text-white font-ui font-bold text-xs uppercase tracking-wider px-7 py-3.5 rounded-full transition-all shadow-md shadow-[#E96345]/20"
             >
               <span>Contact Trade Desk</span>
-              <ChevronRight size={14} className="text-[#c9a84c]" />
+              <ChevronRight size={14} className="text-white" />
             </Link>
           </div>
         </div>
       </section>
-
-      {/* Interactive Product Benefits Modal */}
-      <ProductBenefitsModal
-        product={selectedBenefitProduct}
-        onClose={() => setSelectedBenefitProduct(null)}
-      />
 
     </div>
   )

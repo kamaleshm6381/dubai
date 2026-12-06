@@ -75,8 +75,8 @@ export default function About() {
               transition={{ duration: 0.8, delay: 0.4 }}
               className="absolute -bottom-6 -right-4 md:-bottom-8 md:-right-8 bg-[#c9a84c] text-black p-6 shadow-2xl"
             >
-              <div className="text-3xl md:text-4xl font-black" style={{ fontFamily: 'Playfair Display' }}>10+</div>
-              <div className="text-[10px] tracking-[0.25em] uppercase font-bold mt-0.5">Years of Trading Excellence</div>
+              <div className="text-3xl md:text-4xl font-black" style={{ fontFamily: 'Playfair Display' }}>100%</div>
+              <div className="text-[10px] tracking-[0.25em] uppercase font-bold mt-0.5">Export Grade Quality</div>
             </motion.div>
           </motion.div>
 

@@ -20,7 +20,7 @@ export default function Header() {
   }
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md shadow-xs border-b border-gray-100 py-3 transition-all duration-200">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-[#FFFFFF]/95 backdrop-blur-md shadow-xs border-b border-[#E7E2D5] py-3.5 transition-all duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between">
         
         {/* Left: Official Brand Logo (/Icon/Logo.png) & Name */}
@@ -32,62 +32,65 @@ export default function Header() {
           <img
             src="/Icon/Logo.png"
             alt="Ard Al Jannat Logo"
-            className="h-12 sm:h-14 w-auto object-contain rounded drop-shadow-xs"
+            className="h-12 sm:h-14 w-auto object-contain rounded drop-shadow-xs transition-transform duration-300 group-hover:scale-102"
             onError={(e) => {
-              // Try fallback to Logo.jpg if .png has an issue
+              e.currentTarget.onerror = null
               if (!e.currentTarget.src.endsWith('Logo.jpg')) {
                 e.currentTarget.src = '/Icon/Logo.jpg'
               }
             }}
           />
           <div>
-            <div className="font-extrabold text-[#0f2d1e] text-base sm:text-lg tracking-wider leading-tight">
+            <div className="font-heading font-bold text-[#18372A] text-base sm:text-lg tracking-[0.06em] leading-tight">
               ARD AL JANNAT
             </div>
-            <div className="text-[10px] tracking-[0.25em] text-[#c9a84c] font-bold uppercase">
+            <div className="font-ui text-[10px] tracking-[0.28em] text-[#C9A45C] font-semibold uppercase">
               Foodstuff Trading LLC
             </div>
           </div>
         </Link>
 
         {/* Center: Navigation Links (Uniform styling across all pages) */}
-        <nav className="hidden lg:flex items-center gap-8">
-          {navLinks.map((item) => (
-            <Link
-              key={item.name}
-              to={item.path}
-              className={`text-xs font-bold tracking-wider uppercase transition-colors relative py-1 ${
-                isActive(item.path)
-                  ? 'text-[#1e70bf] font-extrabold'
-                  : 'text-gray-900 hover:text-[#1e70bf]'
-              }`}
-            >
-              {item.name}
-              {isActive(item.path) && (
-                <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#1e70bf] rounded-full" />
-              )}
-            </Link>
-          ))}
+        <nav className="hidden lg:flex items-center gap-8 font-ui">
+          {navLinks.map((item) => {
+            const active = isActive(item.path)
+            return (
+              <Link
+                key={item.name}
+                to={item.path}
+                className={`text-xs font-semibold tracking-[0.14em] uppercase transition-all duration-200 relative py-1.5 ${
+                  active
+                    ? 'text-[#18372A] font-bold'
+                    : 'text-[#252820]/75 hover:text-[#18372A]'
+                }`}
+              >
+                {item.name}
+                {active && (
+                  <span className="absolute -bottom-0.5 left-0 right-0 h-[2px] bg-gradient-to-r from-[#C9A45C] to-[#E96345] rounded-full" />
+                )}
+              </Link>
+            )
+          })}
         </nav>
 
-        {/* Right: Phone Number with Rotating One-Color Border */}
+        {/* Right: Phone Number with Rotating Gold/Green Border */}
         <div className="hidden sm:flex items-center">
-          <div className="relative p-[1.5px] rounded-full overflow-hidden inline-flex items-center justify-center bg-gray-200 shadow-2xs group hover:shadow-md transition-shadow">
-            {/* Rotating one-color border beam */}
+          <div className="relative p-[1.5px] rounded-full overflow-hidden inline-flex items-center justify-center bg-[#E7E2D5] shadow-xs group hover:shadow-md transition-shadow">
+            {/* Rotating border beam */}
             <span
               className="absolute inset-[-150%] animate-spin pointer-events-none"
               style={{
-                background: 'conic-gradient(from 0deg, transparent 0deg, transparent 270deg, #1e70bf 360deg)',
-                animationDuration: '3s',
+                background: 'conic-gradient(from 0deg, transparent 0deg, transparent 270deg, #C9A45C 360deg)',
+                animationDuration: '3.5s',
                 animationTimingFunction: 'linear',
                 animationIterationCount: 'infinite'
               }}
             />
             <a
               href="tel:+971506882868"
-              className="relative flex items-center gap-2 bg-white hover:bg-gray-50 px-3.5 py-1.5 rounded-full font-bold text-xs sm:text-sm text-gray-900 hover:text-[#1e70bf] tracking-wide transition-colors"
+              className="relative flex items-center gap-2 bg-[#FFFFFF] hover:bg-[#F7F4EC] px-4 py-2 rounded-full font-ui font-semibold text-xs sm:text-sm text-[#18372A] hover:text-[#25110B] tracking-wide transition-colors"
             >
-              <Phone size={14} className="text-[#1e70bf]" />
+              <Phone size={14} className="text-[#C9A45C]" />
               <span>+971 50 6882868</span>
             </a>
           </div>
@@ -96,7 +99,7 @@ export default function Header() {
         {/* Mobile Hamburger Toggle */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="lg:hidden p-2 rounded text-gray-900 hover:text-[#1e70bf] transition-colors"
+          className="lg:hidden p-2 rounded text-[#18372A] hover:text-[#C9A45C] transition-colors"
           aria-label="Toggle navigation menu"
         >
           {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -106,40 +109,40 @@ export default function Header() {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-t border-gray-100 px-6 py-5 shadow-xl">
+        <div className="lg:hidden bg-[#FFFFFF] border-t border-[#E7E2D5] px-6 py-5 shadow-xl font-ui">
           <nav className="flex flex-col space-y-3">
             {navLinks.map((item) => (
               <Link
                 key={item.name}
                 to={item.path}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`py-2 text-xs font-bold tracking-wider uppercase border-b border-gray-100 flex items-center justify-between ${
-                  isActive(item.path) ? 'text-[#1e70bf]' : 'text-gray-800'
+                className={`py-2 text-xs font-semibold tracking-wider uppercase border-b border-[#F7F4EC] flex items-center justify-between ${
+                  isActive(item.path) ? 'text-[#18372A] font-bold' : 'text-[#252820]/80'
                 }`}
               >
                 <span>{item.name}</span>
                 {isActive(item.path) && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#1e70bf]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#C9A45C]" />
                 )}
               </Link>
             ))}
 
             <div className="pt-3">
-              <div className="relative p-[1.5px] rounded-full overflow-hidden inline-flex items-center justify-center bg-gray-200">
+              <div className="relative p-[1.5px] rounded-full overflow-hidden inline-flex items-center justify-center bg-[#E7E2D5]">
                 <span
                   className="absolute inset-[-150%] animate-spin pointer-events-none"
                   style={{
-                    background: 'conic-gradient(from 0deg, transparent 0deg, transparent 270deg, #1e70bf 360deg)',
-                    animationDuration: '3s',
+                    background: 'conic-gradient(from 0deg, transparent 0deg, transparent 270deg, #C9A45C 360deg)',
+                    animationDuration: '3.5s',
                     animationTimingFunction: 'linear',
                     animationIterationCount: 'infinite'
                   }}
                 />
                 <a
                   href="tel:+971506882868"
-                  className="relative flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-full text-xs font-bold text-gray-900 hover:text-[#1e70bf]"
+                  className="relative flex items-center gap-2 bg-[#FFFFFF] px-4 py-2 rounded-full text-xs font-semibold text-[#18372A]"
                 >
-                  <Phone size={13} className="text-[#1e70bf]" />
+                  <Phone size={13} className="text-[#C9A45C]" />
                   <span>+971 50 6882868</span>
                 </a>
               </div>

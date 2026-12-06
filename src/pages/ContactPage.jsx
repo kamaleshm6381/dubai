@@ -1,152 +1,183 @@
-import { Phone, Mail, MapPin, Clock, ArrowRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { Phone, Mail, MapPin, Clock, ArrowRight, CheckCircle2 } from 'lucide-react'
 import WhatsAppIcon from '../components/WhatsAppIcon'
 
 export default function ContactPage() {
+  const contactCards = [
+    {
+      num: '01',
+      icon: Phone,
+      category: 'Direct Trade Line',
+      tag: 'Phone & WhatsApp',
+      badgeColor: 'bg-[#18372A]/10 text-[#18372A] border border-[#18372A]/20',
+      title: '+971 50 6882868',
+      href: 'tel:+971506882868',
+      desc: 'Managing Director: Muhammad Usman',
+      actionText: 'Message on WhatsApp',
+      actionHref: 'https://wa.me/971506882868',
+      isWhatsApp: true,
+      isExternal: true
+    },
+    {
+      num: '02',
+      icon: Mail,
+      category: 'Written Inquiries',
+      tag: 'Official Email',
+      badgeColor: 'bg-[#C9A45C]/15 text-[#8C6D28] border border-[#C9A45C]/30',
+      title: 'ardaljannatfoodstuff@gmail.com',
+      href: 'mailto:ardaljannatfoodstuff@gmail.com',
+      desc: 'Direct trade correspondence & specifications',
+      actionText: 'Send Direct Email',
+      actionHref: 'mailto:ardaljannatfoodstuff@gmail.com',
+      isWhatsApp: false,
+      isExternal: false
+    },
+    {
+      num: '03',
+      icon: MapPin,
+      category: 'Trading Hub',
+      tag: 'Corporate Location',
+      badgeColor: 'bg-[#E96345]/15 text-[#E96345] border border-[#E96345]/30',
+      title: 'Dubai, United Arab Emirates',
+      href: null,
+      desc: 'Maritime logistics via Jebel Ali Port Gateway',
+      actionText: 'Global Gateway Port',
+      actionHref: null,
+      isWhatsApp: false,
+      isExternal: false
+    },
+    {
+      num: '04',
+      icon: Clock,
+      category: 'Commercial Desk',
+      tag: 'Business Hours',
+      badgeColor: 'bg-[#18372A]/10 text-[#18372A] border border-[#18372A]/20',
+      title: 'Monday to Saturday',
+      href: null,
+      desc: '9:00 AM – 7:00 PM (GST / Dubai Time)',
+      actionText: 'Active for vessel inquiries',
+      actionHref: null,
+      isWhatsApp: false,
+      isExternal: false
+    }
+  ]
+
   return (
-    <div className="bg-[#fcfcfc] text-gray-800">
+    <div className="bg-[#F7F4EC] text-[#252820] font-body">
       
-      {/* ─── Clean Header (Centered, Minimal, Professional) ─── */}
-      <div className="bg-white border-b border-gray-200 py-14 sm:py-20 px-4 sm:px-8 text-center">
+      {/* ─── Clean Header (Editorial Lead with Header Clearance) ─── */}
+      <div className="bg-[#FFFFFF] border-b border-[#E7E2D5] pt-28 sm:pt-36 pb-14 sm:pb-16 px-4 sm:px-8 text-center">
         <div className="max-w-3xl mx-auto">
-          <span className="text-xs uppercase tracking-widest text-[#1e70bf] font-bold block mb-2">
+          <span className="font-ui text-xs uppercase tracking-[0.25em] text-[#C9A45C] font-bold block mb-2">
             Get In Touch
           </span>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-serif text-[#0f2d1e] mb-3">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading text-[#18372A] mb-3">
             Contact Us
           </h1>
-          <p className="text-gray-600 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+          <p className="font-body text-[#252820]/75 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
             Connect directly with our trade team in Dubai for bulk agricultural commodity inquiries, technical specifications, and shipping schedules.
           </p>
         </div>
       </div>
 
       {/* ─── Main Content Container ─── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-14 sm:py-16 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-20 space-y-14">
         
-        {/* ─── 4 Clean Contact Cards Grid ─── */}
+        {/* ─── 4 Clean Contact Cards Grid with Smooth Entrance & Interactive Hover Motion ─── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          
-          {/* Card 1: Phone & WhatsApp */}
-          <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs hover:border-[#1e70bf] hover:shadow-md transition-all flex flex-col justify-between">
-            <div>
-              <div className="w-12 h-12 rounded-xl bg-blue-50 text-[#1e70bf] flex items-center justify-center mb-4">
-                <Phone size={22} />
-              </div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                Phone &amp; WhatsApp
-              </div>
-              <a
-                href="tel:+971506882868"
-                className="text-base sm:text-lg font-bold text-gray-900 hover:text-[#1e70bf] transition-colors block mt-1"
+          {contactCards.map((card, idx) => {
+            const IconComp = card.icon
+            return (
+              <motion.div
+                key={card.num}
+                initial={{ opacity: 0, y: 35 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.55, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                whileHover={{ y: -9, transition: { duration: 0.25, ease: 'easeOut' } }}
+                className="bg-[#FFFFFF] p-6 sm:p-7 rounded-3xl border border-[#E7E2D5] shadow-xs hover:border-[#C9A45C] hover:shadow-2xl hover:scale-[1.015] transition-all duration-300 flex flex-col justify-between group cursor-default relative overflow-hidden"
               >
-                +971 50 6882868
-              </a>
-              <div className="text-xs text-gray-500 mt-1">
-                Managing Director: Muhammad Usman
-              </div>
-            </div>
-            <div className="pt-4 border-t border-gray-100 mt-4">
-              <a
-                href="https://wa.me/971506882868"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#25D366] hover:underline"
-              >
-                <WhatsAppIcon size={14} className="text-[#25D366]" />
-                <span>Message on WhatsApp</span>
-              </a>
-            </div>
-          </div>
+                {/* Subtle top gold illumination line on hover */}
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#C9A45C] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-          {/* Card 2: Official Email */}
-          <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs hover:border-[#1e70bf] hover:shadow-md transition-all flex flex-col justify-between">
-            <div>
-              <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
-                <Mail size={22} />
-              </div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                Official Email
-              </div>
-              <a
-                href="mailto:ardaljannatfoodstuff@gmail.com"
-                className="text-xs sm:text-sm font-bold text-gray-900 hover:text-[#1e70bf] transition-colors block mt-1 break-all"
-              >
-                ardaljannatfoodstuff@gmail.com
-              </a>
-              <div className="text-xs text-gray-500 mt-1">
-                Direct trade correspondence
-              </div>
-            </div>
-            <div className="pt-4 border-t border-gray-100 mt-4">
-              <a
-                href="mailto:ardaljannatfoodstuff@gmail.com"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1e70bf] hover:underline"
-              >
-                <span>Send Direct Email</span>
-                <ArrowRight size={13} />
-              </a>
-            </div>
-          </div>
+                <div>
+                  {/* Header: Floating Icon, Badge & Number */}
+                  <div className="flex items-center justify-between gap-2 mb-5">
+                    <div className="w-12 h-12 rounded-xl bg-[#F7F4EC] border border-[#E7E2D5] text-[#18372A] flex items-center justify-center flex-shrink-0 shadow-2xs group-hover:bg-[#18372A] group-hover:text-[#C9A45C] group-hover:scale-115 group-hover:-translate-y-1.5 group-hover:rotate-[-4deg] transition-all duration-300">
+                      <IconComp size={22} />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className={`font-ui text-[10px] font-bold px-2.5 py-1 rounded-full transition-transform duration-300 group-hover:scale-105 ${card.badgeColor}`}>
+                        {card.tag}
+                      </span>
+                      <span className="font-heading text-lg font-light text-[#E7E2D5] group-hover:text-[#C9A45C] group-hover:scale-110 transition-all duration-300 select-none">
+                        {card.num}
+                      </span>
+                    </div>
+                  </div>
 
-          {/* Card 3: Corporate Location */}
-          <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs hover:border-[#1e70bf] hover:shadow-md transition-all flex flex-col justify-between">
-            <div>
-              <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
-                <MapPin size={22} />
-              </div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                Corporate Location
-              </div>
-              <div className="text-sm sm:text-base font-bold text-gray-900 mt-1">
-                Dubai, United Arab Emirates
-              </div>
-              <div className="text-xs text-gray-500 mt-1">
-                Logistics via Jebel Ali Port
-              </div>
-            </div>
-            <div className="pt-4 border-t border-gray-100 mt-4">
-              <span className="text-xs text-gray-500">
-                Global Gateway Port
-              </span>
-            </div>
-          </div>
+                  <span className="font-ui text-[10px] font-bold uppercase tracking-wider text-[#252820]/50 block mb-1">
+                    {card.category}
+                  </span>
 
-          {/* Card 4: Operating Hours */}
-          <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs hover:border-[#1e70bf] hover:shadow-md transition-all flex flex-col justify-between">
-            <div>
-              <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-4">
-                <Clock size={22} />
-              </div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                Business Hours
-              </div>
-              <div className="text-xs sm:text-sm font-bold text-gray-900 mt-1">
-                Monday to Saturday
-              </div>
-              <div className="text-xs text-gray-500 mt-1">
-                9:00 AM – 7:00 PM (GST)
-              </div>
-            </div>
-            <div className="pt-4 border-t border-gray-100 mt-4">
-              <span className="text-xs text-emerald-600 font-semibold">
-                WhatsApp active for urgent vessel inquiries
-              </span>
-            </div>
-          </div>
+                  {card.href ? (
+                    <a
+                      href={card.href}
+                      className="font-heading text-base sm:text-lg font-bold text-[#18372A] group-hover:text-[#25110B] group-hover:translate-x-1 transition-all duration-300 block break-words"
+                    >
+                      {card.title}
+                    </a>
+                  ) : (
+                    <h3 className="font-heading text-base sm:text-lg font-bold text-[#18372A] group-hover:text-[#25110B] group-hover:translate-x-1 transition-all duration-300">
+                      {card.title}
+                    </h3>
+                  )}
 
+                  <p className="font-body text-xs text-[#252820]/75 leading-relaxed mt-1.5 mb-4">
+                    {card.desc}
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-[#E7E2D5] mt-auto">
+                  {card.actionHref ? (
+                    <a
+                      href={card.actionHref}
+                      target={card.isExternal ? '_blank' : undefined}
+                      rel={card.isExternal ? 'noopener noreferrer' : undefined}
+                      className={`inline-flex items-center gap-2 font-ui text-xs font-bold transition-all duration-300 group-hover:translate-x-1 ${
+                        card.isWhatsApp ? 'text-[#25D366] hover:underline' : 'text-[#18372A] group-hover:text-[#C9A45C]'
+                      }`}
+                    >
+                      {card.isWhatsApp ? (
+                        <WhatsAppIcon size={14} className="text-[#25D366]" />
+                      ) : (
+                        <CheckCircle2 size={13} className="text-[#18372A] group-hover:text-[#C9A45C] group-hover:scale-115 transition-all duration-300" />
+                      )}
+                      <span>{card.actionText}</span>
+                      <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
+                    </a>
+                  ) : (
+                    <div className="flex items-center gap-2 font-ui text-xs text-[#18372A]/80">
+                      <CheckCircle2 size={13} className="text-[#18372A] group-hover:text-[#C9A45C] group-hover:scale-115 transition-all duration-300 flex-shrink-0" />
+                      <span className="font-medium text-[11px] sm:text-xs truncate">{card.actionText}</span>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            )
+          })}
         </div>
 
         {/* ─── Direct Instant Contact Banner & Actions ─── */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-8 sm:p-12 shadow-xs text-center max-w-4xl mx-auto">
-          <div className="w-16 h-16 rounded-2xl bg-[#25D366]/15 text-[#25D366] flex items-center justify-center mx-auto mb-4">
+        <div className="bg-[#FFFFFF] rounded-3xl border border-[#E7E2D5] p-8 sm:p-14 shadow-md text-center max-w-4xl mx-auto">
+          <div className="w-16 h-16 rounded-2xl bg-[#25D366]/15 text-[#25D366] flex items-center justify-center mx-auto mb-5 shadow-xs">
             <WhatsAppIcon size={32} className="text-[#25D366]" />
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-bold font-serif text-[#0f2d1e] mb-2">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-heading text-[#18372A] mb-3">
             Direct Trade Communications
           </h2>
-          <p className="text-gray-600 text-xs sm:text-sm max-w-lg mx-auto mb-6 leading-relaxed">
+          <p className="font-body text-[#252820]/75 text-sm sm:text-base max-w-lg mx-auto mb-8 leading-relaxed">
             Reach out via WhatsApp or phone for immediate commodity pricing, current harvest stock status, and container shipping schedules.
           </p>
 
@@ -155,7 +186,7 @@ export default function ContactPage() {
               href="https://wa.me/971506882868"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba59] text-black font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-xl transition-all shadow-xs hover:scale-105"
+              className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba59] text-black font-ui font-bold text-xs uppercase tracking-wider px-7 py-3.5 rounded-full transition-all shadow-sm hover:scale-104 cursor-pointer"
             >
               <WhatsAppIcon size={16} className="text-black" />
               <span>WhatsApp: +971 50 6882868</span>
@@ -163,37 +194,38 @@ export default function ContactPage() {
 
             <a
               href="tel:+971506882868"
-              className="inline-flex items-center gap-2 bg-[#0f2d1e] hover:bg-[#18462f] text-white font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-xl transition-all shadow-xs hover:scale-105"
+              className="inline-flex items-center gap-2 bg-[#18372A] hover:bg-[#25110B] text-white font-ui font-bold text-xs uppercase tracking-wider px-7 py-3.5 rounded-full transition-all shadow-sm hover:scale-104 cursor-pointer"
             >
-              <Phone size={15} className="text-[#c9a84c]" />
+              <Phone size={15} className="text-[#C9A45C]" />
               <span>Call Trade Desk</span>
             </a>
 
             <a
               href="mailto:ardaljannatfoodstuff@gmail.com"
-              className="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-xl transition-all shadow-xs"
+              className="inline-flex items-center gap-2 bg-[#F7F4EC] hover:bg-[#FFFFFF] text-[#18372A] border border-[#E7E2D5] hover:border-[#C9A45C] font-ui font-bold text-xs uppercase tracking-wider px-7 py-3.5 rounded-full transition-all shadow-2xs"
             >
-              <Mail size={15} className="text-[#1e70bf]" />
+              <Mail size={15} className="text-[#18372A]" />
               <span>Email Us</span>
             </a>
           </div>
         </div>
 
         {/* ─── Dubai Operations Visual Card ─── */}
-        <div className="relative rounded-2xl overflow-hidden border border-gray-200 shadow-md bg-gray-900 group max-w-5xl mx-auto h-[260px] sm:h-[340px]">
+        <div className="relative rounded-3xl overflow-hidden border border-[#E7E2D5] shadow-2xl bg-[#18120E] group max-w-5xl mx-auto h-[280px] sm:h-[360px]">
           <img
             src="/images/office_dubai.jpg"
             alt="Dubai International Trade Operations"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90"
+            className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 opacity-90 brightness-[0.85]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent flex flex-col justify-end p-6 sm:p-10 text-white">
-            <div className="text-xs uppercase font-bold text-[#c9a84c] tracking-widest mb-1">
-              Regional &amp; Global Supply Gateway
+          <div className="absolute inset-0 bg-gradient-to-t from-[#18120E]/90 via-[#18120E]/40 to-transparent flex flex-col justify-end p-7 sm:p-12 text-white">
+            <div className="font-ui text-xs uppercase font-bold text-[#C9A45C] tracking-[0.25em] mb-1.5 flex items-center gap-2">
+              <span className="w-5 h-[1.5px] bg-[#C9A45C]" />
+              <span>Regional &amp; Global Supply Gateway</span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold font-serif mb-2">
+            <h3 className="text-2xl sm:text-3xl font-bold font-heading mb-2">
               Ard Al Jannat Foodstuff Trading LLC
             </h3>
-            <p className="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed">
+            <p className="font-body text-xs sm:text-sm text-[#F7F4EC]/85 max-w-2xl leading-relaxed">
               Strategically centered in Dubai, UAE to seamlessly coordinate direct farm harvest consolidations, port-to-port maritime dispatches, and regional food distribution across the GCC and worldwide.
             </p>
           </div>

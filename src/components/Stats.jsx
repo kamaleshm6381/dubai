@@ -28,8 +28,8 @@ function Counter({ end, suffix = '', duration = 2 }) {
 const statsData = [
   { value: 6, suffix: '', label: 'Commodity Categories', sub: 'Spices, Nuts, Coffee & More' },
   { value: 20, suffix: '+', label: 'Products Sourced', sub: 'From 8+ origin countries' },
-  { value: 10, suffix: '+', label: 'Years Experience', sub: 'In agricultural bulk trade' },
-  { value: 100, suffix: '%', label: 'Quality Verified', sub: 'Pre-shipment inspection' },
+  { value: 100, suffix: '%', label: 'Export Graded', sub: 'Containerized bulk supply' },
+  { value: 100, suffix: '%', label: 'Direct Export', sub: 'Direct container shipments' },
 ]
 
 export default function Stats() {

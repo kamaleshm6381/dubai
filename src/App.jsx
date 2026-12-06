@@ -4,13 +4,13 @@ import Header from './components/Header'
 import Footer from './components/Footer'
 import ScrollToTop from './components/ScrollToTop'
 import FloatingWhatsApp from './components/FloatingWhatsApp'
+import ErrorBoundary from './components/ErrorBoundary'
 import Home from './pages/Home'
 import AboutPage from './pages/AboutPage'
 import ProductsPage from './pages/ProductsPage'
 import WhyUsPage from './pages/WhyUsPage'
 import ContactPage from './pages/ContactPage'
 import TermsPage from './pages/TermsPage'
-import MedicalDisclaimerPage from './pages/MedicalDisclaimerPage'
 import './index.css'
 
 // Automatically scrolls to top on route change
@@ -24,30 +24,31 @@ function ScrollToTopOnRoute() {
 
 function App() {
   return (
-    <Router>
-      <div className="min-h-screen flex flex-col bg-gray-50 text-gray-900 font-sans">
-        <ScrollToTopOnRoute />
-        <Header />
-        
-        <main className="flex-grow">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/products" element={<ProductsPage />} />
-            <Route path="/why-us" element={<WhyUsPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/terms" element={<TermsPage />} />
-            <Route path="/medical-disclaimer" element={<MedicalDisclaimerPage />} />
-            {/* Fallback to Home */}
-            <Route path="*" element={<Home />} />
-          </Routes>
-        </main>
+    <ErrorBoundary>
+      <Router>
+        <div className="min-h-screen flex flex-col bg-[#F7F4EC] text-[#252820] font-body selection:bg-[#C9A45C]/30 selection:text-[#18372A]">
+          <ScrollToTopOnRoute />
+          <Header />
+          
+          <main className="flex-grow">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/products" element={<ProductsPage />} />
+              <Route path="/why-us" element={<WhyUsPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              {/* Fallback to Home */}
+              <Route path="*" element={<Home />} />
+            </Routes>
+          </main>
 
-        <Footer />
-        <FloatingWhatsApp />
-        <ScrollToTop />
-      </div>
-    </Router>
+          <Footer />
+          <FloatingWhatsApp />
+          <ScrollToTop />
+        </div>
+      </Router>
+    </ErrorBoundary>
   )
 }
 

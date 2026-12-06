@@ -1,59 +1,11 @@
 import { useState, useRef } from 'react'
 import { motion, AnimatePresence, useInView } from 'framer-motion'
-import { ArrowUpRight, X, Check, Sparkles } from 'lucide-react'
+import { ArrowUpRight, X } from 'lucide-react'
 
 const categories = [
   {
-    id: 'spices',
-    num: '01',
-    name: 'Spices',
-    tagline: 'Aromatic & Pure',
-    color: '#c0392b',
-    colorLight: '#e74c3c',
-    bgGrad: 'from-[#3a0a00] via-[#200500] to-[#0d0200]',
-    borderHover: 'hover:border-[#c0392b]/60',
-    description: 'Directly sourced from the spice hills of South Asia. Harvested at peak potency, carefully cleaned, and preserved to retain volatile essential oils and rich pungency.',
-    items: ['Black Pepper', 'Cumin Seeds', 'Turmeric'],
-    origin: 'India, Vietnam & Sri Lanka',
-    packing: '25kg / 50kg PP Bags or Custom',
-    grade: 'Export Quality (Machine Cleaned)',
-    svg: (
-      <svg viewBox="0 0 160 160" className="w-full h-full" fill="none">
-        <circle cx="80" cy="80" r="70" fill="#c0392b" fillOpacity="0.12"/>
-        <path d="M80 30 Q110 50 110 90 Q110 130 80 130 Q50 130 50 90 Q50 50 80 30Z" fill="#c0392b" fillOpacity="0.4"/>
-        <path d="M80 30 Q75 18 80 10" stroke="#27ae60" strokeWidth="3" strokeLinecap="round"/>
-        {[65, 80, 95].map((cx, i) => (
-          <circle key={i} cx={cx} cy={90 + (i%2)*10} r="7" fill="#e74c3c" fillOpacity="0.8"/>
-        ))}
-      </svg>
-    ),
-  },
-  {
-    id: 'nuts',
-    num: '02',
-    name: 'Nuts',
-    tagline: 'Finest Grade Harvests',
-    color: '#c9a84c',
-    colorLight: '#f0d060',
-    bgGrad: 'from-[#2a1c00] via-[#171000] to-[#0a0700]',
-    borderHover: 'hover:border-[#c9a84c]/60',
-    description: 'Wholesome, nutrient-dense tree nuts selected for uniform size, moisture-controlled freshness, and rich oil content. Ideal for roasting, confectionery, and retail packing.',
-    items: ['Cashew', 'Pistachio', 'Almond', 'Walnut'],
-    origin: 'USA, Iran, Vietnam & India',
-    packing: '10kg Vacuum Foil / 25kg Cartons',
-    grade: 'Premium Kernels (Jumbo & Standard)',
-    svg: (
-      <svg viewBox="0 0 160 160" className="w-full h-full" fill="none">
-        <circle cx="80" cy="80" r="70" fill="#c9a84c" fillOpacity="0.12"/>
-        <ellipse cx="65" cy="75" rx="20" ry="28" fill="#c9a84c" fillOpacity="0.5" transform="rotate(-15 65 75)"/>
-        <path d="M95 55 Q125 70 115 95 Q105 115 85 105 Q70 90 82 72 Z" fill="#d4a56a" fillOpacity="0.6"/>
-        <circle cx="85" cy="115" r="18" fill="#8b5e3c" fillOpacity="0.5"/>
-      </svg>
-    ),
-  },
-  {
     id: 'coffee',
-    num: '03',
+    num: '01',
     name: 'Green Coffee',
     tagline: 'Pure & Unroasted',
     color: '#27ae60',
@@ -63,19 +15,68 @@ const categories = [
     description: 'Raw, unroasted green coffee beans carefully dried and sorted. Highly prized for health extracts, specialty roasting profiles, and artisanal coffee blends worldwide.',
     items: ['Green Coffee Beans'],
     origin: 'Ethiopia & India',
-    packing: '60kg Jute Bags with GrainPro Liner',
+    packing: 'Bulk Jute Bags with Hermetic GrainPro Protection',
     grade: 'Screen 18+ / Plantation A & AA',
     svg: (
       <svg viewBox="0 0 160 160" className="w-full h-full" fill="none">
-        <circle cx="80" cy="80" r="70" fill="#27ae60" fillOpacity="0.12"/>
-        <ellipse cx="65" cy="80" rx="16" ry="24" fill="#27ae60" fillOpacity="0.6" transform="rotate(-15 65 80)"/>
-        <path d="M65 56 Q65 80 65 104" stroke="#0e5a28" strokeWidth="2" fill="none"/>
-        <ellipse cx="95" cy="75" rx="16" ry="24" fill="#27ae60" fillOpacity="0.5" transform="rotate(20 95 75)"/>
-        <path d="M95 51 Q95 75 95 99" stroke="#0e5a28" strokeWidth="2" fill="none"/>
-        <ellipse cx="78" cy="105" rx="14" ry="20" fill="#27ae60" fillOpacity="0.4" transform="rotate(-30 78 105)"/>
+        <circle cx="80" cy="80" r="70" fill="#27ae60" fillOpacity="0.12" />
+        <ellipse cx="65" cy="80" rx="16" ry="24" fill="#27ae60" fillOpacity="0.6" transform="rotate(-15 65 80)" />
+        <path d="M65 56 Q65 80 65 104" stroke="#0e5a28" strokeWidth="2" fill="none" />
+        <ellipse cx="95" cy="75" rx="16" ry="24" fill="#27ae60" fillOpacity="0.5" transform="rotate(20 95 75)" />
+        <path d="M95 51 Q95 75 95 99" stroke="#0e5a28" strokeWidth="2" fill="none" />
+        <ellipse cx="78" cy="105" rx="14" ry="20" fill="#27ae60" fillOpacity="0.4" transform="rotate(-30 78 105)" />
       </svg>
     ),
   },
+  {
+    id: 'spices',
+    num: '02',
+    name: 'Spices',
+    tagline: 'Aromatic & Pure',
+    color: '#c0392b',
+    colorLight: '#e74c3c',
+    bgGrad: 'from-[#3a0a00] via-[#200500] to-[#0d0200]',
+    borderHover: 'hover:border-[#c0392b]/60',
+    description: 'Directly sourced from prime farm belts in Nigeria and India. Harvested at peak potency, carefully cleaned, and preserved to retain volatile essential oils and rich pungency.',
+    items: ['Nigerian Dried Split Ginger', 'Turmeric', 'Cumin Seed'],
+    origin: 'Nigeria & India',
+    packing: 'Bulk Export Bags & Custom Bulk Liners',
+    grade: 'Export Quality (Machine Cleaned)',
+    svg: (
+      <svg viewBox="0 0 160 160" className="w-full h-full" fill="none">
+        <circle cx="80" cy="80" r="70" fill="#c0392b" fillOpacity="0.12" />
+        <path d="M80 30 Q110 50 110 90 Q110 130 80 130 Q50 130 50 90 Q50 50 80 30Z" fill="#c0392b" fillOpacity="0.4" />
+        <path d="M80 30 Q75 18 80 10" stroke="#27ae60" strokeWidth="3" strokeLinecap="round" />
+        {[65, 80, 95].map((cx, i) => (
+          <circle key={i} cx={cx} cy={90 + (i % 2) * 10} r="7" fill="#e74c3c" fillOpacity="0.8" />
+        ))}
+      </svg>
+    ),
+  },
+  {
+    id: 'nuts',
+    num: '03',
+    name: 'Nuts',
+    tagline: 'Finest Grade Harvests',
+    color: '#c9a84c',
+    colorLight: '#f0d060',
+    bgGrad: 'from-[#2a1c00] via-[#171000] to-[#0a0700]',
+    borderHover: 'hover:border-[#c9a84c]/60',
+    description: 'Wholesome, nutrient-dense tree nuts selected for uniform size, moisture-controlled freshness, and rich oil content. Ideal for roasting, confectionery, and retail packing.',
+    items: ['Cashew', 'Pistachio', 'Almond', 'Walnut'],
+    origin: 'USA, Iran, Vietnam & India',
+    packing: 'Bulk Vacuum Packs & Corrugated Master Cartons',
+    grade: 'Premium Kernels (Jumbo & Standard)',
+    svg: (
+      <svg viewBox="0 0 160 160" className="w-full h-full" fill="none">
+        <circle cx="80" cy="80" r="70" fill="#c9a84c" fillOpacity="0.12" />
+        <ellipse cx="65" cy="75" rx="20" ry="28" fill="#c9a84c" fillOpacity="0.5" transform="rotate(-15 65 75)" />
+        <path d="M95 55 Q125 70 115 95 Q105 115 85 105 Q70 90 82 72 Z" fill="#d4a56a" fillOpacity="0.6" />
+        <circle cx="85" cy="115" r="18" fill="#8b5e3c" fillOpacity="0.5" />
+      </svg>
+    ),
+  },
+
   {
     id: 'dryfruits',
     num: '04',
@@ -88,15 +89,15 @@ const categories = [
     description: 'Naturally dehydrated fruits packed with minerals, vitamins, and concentrated natural fructose. Sourced from high-altitude valleys known for optimal ripening conditions.',
     items: ['Dry Apricot', 'Black Raisins', 'Green Raisins', 'Golden Raisins', 'Fig Dry'],
     origin: 'Afghanistan, Turkey & Iran',
-    packing: '5kg / 10kg Corrugated Cartons',
+    packing: 'Bulk Corrugated Food-Grade Cartons with Moisture Liner',
     grade: 'AAA / Grade 1 Selection',
     svg: (
       <svg viewBox="0 0 160 160" className="w-full h-full" fill="none">
-        <circle cx="80" cy="80" r="70" fill="#8e44ad" fillOpacity="0.12"/>
-        <ellipse cx="65" cy="75" rx="22" ry="25" fill="#e67e22" fillOpacity="0.6"/>
-        <ellipse cx="100" cy="72" rx="10" ry="14" fill="#8e44ad" fillOpacity="0.7"/>
-        <ellipse cx="112" cy="85" rx="9" ry="12" fill="#8e44ad" fillOpacity="0.6"/>
-        <ellipse cx="80" cy="115" rx="18" ry="20" fill="#922b21" fillOpacity="0.6"/>
+        <circle cx="80" cy="80" r="70" fill="#8e44ad" fillOpacity="0.12" />
+        <ellipse cx="65" cy="75" rx="22" ry="25" fill="#e67e22" fillOpacity="0.6" />
+        <ellipse cx="100" cy="72" rx="10" ry="14" fill="#8e44ad" fillOpacity="0.7" />
+        <ellipse cx="112" cy="85" rx="9" ry="12" fill="#8e44ad" fillOpacity="0.6" />
+        <ellipse cx="80" cy="115" rx="18" ry="20" fill="#922b21" fillOpacity="0.6" />
       </svg>
     ),
   },
@@ -112,16 +113,16 @@ const categories = [
     description: 'Authentic 1121 and Super Basmati varieties. Naturally aged 1-2 years to develop distinct non-sticky texture, exceptional elongation upon cooking, and delicate floral fragrance.',
     items: ['Indian Basmati', 'Pakistani Basmati'],
     origin: 'India & Pakistan',
-    packing: '5kg, 10kg, 20kg, 40kg Non-Woven / BOPP',
+    packing: 'Bulk Non-Woven & BOPP Export Sacks',
     grade: 'Extra Long Grain (Average Grain 8.35mm+)',
     svg: (
       <svg viewBox="0 0 160 160" className="w-full h-full" fill="none">
-        <circle cx="80" cy="80" r="70" fill="#2980b9" fillOpacity="0.12"/>
+        <circle cx="80" cy="80" r="70" fill="#2980b9" fillOpacity="0.12" />
         {[-30, -15, 0, 15, 30].map((rot, i) => (
-          <ellipse key={i} cx={55 + i * 13} cy={80 + (i%2)*8} rx="5" ry="16" fill="white" fillOpacity="0.7"
-            transform={`rotate(${rot} ${55 + i * 13} ${80})`}/>
+          <ellipse key={i} cx={55 + i * 13} cy={80 + (i % 2) * 8} rx="5" ry="16" fill="white" fillOpacity="0.7"
+            transform={`rotate(${rot} ${55 + i * 13} ${80})`} />
         ))}
-        <path d="M40 95 Q80 135 120 95" stroke="#2980b9" strokeWidth="2" fill="none" opacity="0.5"/>
+        <path d="M40 95 Q80 135 120 95" stroke="#2980b9" strokeWidth="2" fill="none" opacity="0.5" />
       </svg>
     ),
   },
@@ -134,20 +135,20 @@ const categories = [
     colorLight: '#76d7c4',
     bgGrad: 'from-[#00221c] via-[#00120f] to-[#000705]',
     borderHover: 'hover:border-[#16a085]/60',
-    description: 'Comprehensive line of whole and split legumes. Mechanically sorted and color-graded to deliver spotless pulses with consistent cooking times and exceptional protein profiles.',
+    description: 'Comprehensive line of whole and split legumes. Mechanically sorted and color-graded to deliver spotless peas and lentils with consistent cooking times and exceptional protein profiles.',
     items: ['Whole Yellow Peas', 'Red Lentils (Masoor)', 'Green Lentils', 'Yellow Split Lentils'],
     origin: 'Canada, Australia & India',
-    packing: '25kg / 50kg Woven Polypropylene',
+    packing: 'Bulk Woven Polypropylene Export Sacks',
     grade: 'Sortex Cleaned 99.5% Purity',
     svg: (
       <svg viewBox="0 0 160 160" className="w-full h-full" fill="none">
-        <circle cx="80" cy="80" r="70" fill="#16a085" fillOpacity="0.12"/>
+        <circle cx="80" cy="80" r="70" fill="#16a085" fillOpacity="0.12" />
         {[
-          [55,65,'#e74c3c'],[75,60,'#c9a84c'],[95,68,'#e67e22'],
-          [50,85,'#27ae60'],[70,82,'#e74c3c'],[90,80,'#c9a84c'],[110,84,'#e67e22'],
-          [60,105,'#c9a84c'],[80,102,'#27ae60'],[100,105,'#e74c3c'],
-        ].map(([cx,cy,fill],i) => (
-          <ellipse key={i} cx={cx} cy={cy} rx="9" ry="7" fill={fill} fillOpacity="0.8"/>
+          [55, 65, '#e74c3c'], [75, 60, '#c9a84c'], [95, 68, '#e67e22'],
+          [50, 85, '#27ae60'], [70, 82, '#e74c3c'], [90, 80, '#c9a84c'], [110, 84, '#e67e22'],
+          [60, 105, '#c9a84c'], [80, 102, '#27ae60'], [100, 105, '#e74c3c'],
+        ].map(([cx, cy, fill], i) => (
+          <ellipse key={i} cx={cx} cy={cy} rx="9" ry="7" fill={fill} fillOpacity="0.8" />
         ))}
       </svg>
     ),
