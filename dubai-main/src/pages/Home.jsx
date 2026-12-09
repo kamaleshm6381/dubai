@@ -983,15 +983,13 @@ export default function Home() {
                               isContain={isPistachio || isDryApricot}
                               mobileContain={!isPistachio && !isDryApricot}
                               variant={idx}
-                              className={`drop-shadow-xs ${isPistachio
-                                ? 'p-3 sm:p-4'
-                                ? 'p-1.5 sm:p-2.5'
-                                : isDryApricot
+                              className={`drop-shadow-xs ${
+                                isPistachio
                                   ? 'p-2.5 sm:p-3.5'
-                                  : 'p-2 sm:p-0'
-                                  ? 'p-1 sm:p-2'
-                                  : ''
-                                }`}
+                                  : isDryApricot
+                                    ? 'p-2 sm:p-3'
+                                    : 'p-2 sm:p-0'
+                              }`}
                             />
                           </div>
                         </div>
