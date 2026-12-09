@@ -1,0 +1,308 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400;1,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #18372A;
+  --color-secondary: #25110B;
+  --color-cream: #F7F4EC;
+  --color-surface: #FFFFFF;
+  --color-gold: #C9A45C;
+  --color-coral: #E96345;
+  --color-dark: #252820;
+
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Inter', sans-serif;
+  --font-body: 'Lato', sans-serif;
+}
+
+:root {
+  --primary: #18372A;
+  --secondary: #25110B;
+  --cream: #F7F4EC;
+  --surface: #FFFFFF;
+  --gold: #C9A45C;
+  --coral: #E96345;
+  --text-main: #252820;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #252820;
+  background-color: #F7F4EC;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-heading {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-ui {
+  font-family: 'Inter', sans-serif;
+}
+
+.font-body {
+  font-family: 'Lato', sans-serif;
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1deg);
+  }
+}
+
+@keyframes float-reverse {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(8px) rotate(-1deg);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: float-reverse 7s ease-in-out infinite;
+}
+
+/* Continuous slow-motion Ken Burns centered on the high-quantity item cluster (no empty outer edges) */
+@keyframes ken-burns-0 {
+  0% {
+    transform: translate3d(-0.8%, -0.6%, 0) scale(1.06);
+  }
+  50% {
+    transform: translate3d(0.4%, 0.6%, 0) scale(1.10);
+  }
+  100% {
+    transform: translate3d(0.8%, -0.4%, 0) scale(1.13);
+  }
+}
+
+@keyframes ken-burns-1 {
+  0% {
+    transform: translate3d(0.6%, -0.5%, 0) scale(1.08);
+  }
+  50% {
+    transform: translate3d(-0.4%, 0.6%, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(-0.8%, -0.4%, 0) scale(1.15);
+  }
+}
+
+@keyframes ken-burns-2 {
+  0% {
+    transform: translate3d(0.8%, 0.5%, 0) scale(1.13);
+  }
+  50% {
+    transform: translate3d(-0.4%, -0.5%, 0) scale(1.10);
+  }
+  100% {
+    transform: translate3d(-0.8%, 0.6%, 0) scale(1.06);
+  }
+}
+
+@keyframes ken-burns-3 {
+  0% {
+    transform: translate3d(-0.7%, 0.6%, 0) scale(1.06);
+  }
+  50% {
+    transform: translate3d(0.5%, -0.4%, 0) scale(1.10);
+  }
+  100% {
+    transform: translate3d(0.8%, 0.4%, 0) scale(1.13);
+  }
+}
+
+@keyframes ken-burns-4 {
+  0% {
+    transform: translate3d(0.7%, -0.5%, 0) scale(1.13);
+  }
+  50% {
+    transform: translate3d(-0.4%, 0.5%, 0) scale(1.09);
+  }
+  100% {
+    transform: translate3d(-0.8%, -0.4%, 0) scale(1.06);
+  }
+}
+
+@keyframes ken-burns-5 {
+  0% {
+    transform: translate3d(-0.8%, -0.4%, 0) scale(1.06);
+  }
+  50% {
+    transform: translate3d(0.5%, 0.6%, 0) scale(1.10);
+  }
+  100% {
+    transform: translate3d(0.8%, -0.6%, 0) scale(1.13);
+  }
+}
+
+.animate-ken-burns-0 {
+  animation: ken-burns-0 8s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-ken-burns-1 {
+  animation: ken-burns-1 8.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-ken-burns-2 {
+  animation: ken-burns-2 7.8s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-ken-burns-3 {
+  animation: ken-burns-3 8.4s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-ken-burns-4 {
+  animation: ken-burns-4 8s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-ken-burns-5 {
+  animation: ken-burns-5 8.8s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Pure GPU-composited Hero motion (low zoom 1.03–1.08 keeps all items smaller and clearly framed) */
+@keyframes hero-pan-0 {
+  0% {
+    transform: translate3d(-1%, -0.8%, 0) scale(1.03);
+  }
+  50% {
+    transform: translate3d(0.4%, 0.8%, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(1%, -0.6%, 0) scale(1.05);
+  }
+}
+
+@keyframes hero-pan-1 {
+  0% {
+    transform: translate3d(1%, -0.6%, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-0.4%, 0.8%, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-1%, -0.8%, 0) scale(1.03);
+  }
+}
+
+@keyframes hero-pan-2 {
+  0% {
+    transform: translate3d(-1%, 0.8%, 0) scale(1.03);
+  }
+  50% {
+    transform: translate3d(0.4%, -0.8%, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(1%, 0.6%, 0) scale(1.05);
+  }
+}
+
+.animate-hero-pan-0 {
+  animation: hero-pan-0 8.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-hero-pan-1 {
+  animation: hero-pan-1 9s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-hero-pan-2 {
+  animation: hero-pan-2 8.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Mobile slow-motion strictly GPU-composited on dense high-quantity item areas */
+@media (max-width: 767px) {
+  .animate-ken-burns-0 {
+    animation-duration: 7.5s;
+  }
+  .animate-ken-burns-1 {
+    animation-duration: 8s;
+  }
+  .animate-ken-burns-2 {
+    animation-duration: 7.4s;
+  }
+  .animate-ken-burns-3 {
+    animation-duration: 7.8s;
+  }
+  .animate-ken-burns-4 {
+    animation-duration: 7.5s;
+  }
+  .animate-ken-burns-5 {
+    animation-duration: 8.2s;
+  }
+  .animate-hero-pan-0 {
+    animation: hero-pan-0 7.5s ease-in-out infinite alternate;
+  }
+  .animate-hero-pan-1 {
+    animation: hero-pan-1 8s ease-in-out infinite alternate;
+  }
+  .animate-hero-pan-2 {
+    animation: hero-pan-2 7.5s ease-in-out infinite alternate;
+  }
+}
+
+/* Continuous right-to-left infinite marquee loop for single-row showcase */
+@keyframes marquee-rtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee-rtl {
+  animation: marquee-rtl 36s linear infinite;
+  will-change: transform;
+}
+
+.marquee-container:hover .animate-marquee-rtl,
+.marquee-container:focus-within .animate-marquee-rtl {
+  animation-play-state: paused;
+}
+
+@media (max-width: 767px) {
+  .animate-marquee-rtl {
+    animation-duration: 28s;
+  }
+}
+
+/* Subtle luxury scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F7F4EC;
+}
+::-webkit-scrollbar-thumb {
+  background: #C9A45C;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #18372A;
+}
